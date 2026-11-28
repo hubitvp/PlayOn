@@ -12,7 +12,8 @@ namespace PlayOn.Services.Contracts
         /// <summary>
         /// Gets a filtered, paged list of users with their administrator flag.
         /// </summary>
-        /// <param name="request">The search, status filter and paging options.</param>
+        /// <param name="inputRequestData">The search term and status filter.</param>
+        /// <param name="pageRequestData">The requested page number and page size.</param>
         /// <returns>A page of users, or a failure response when the request is invalid.</returns>
         Task<ServiceResponse<PageResult<AdminUserResponseModel>>>
             GetUsersAsync(

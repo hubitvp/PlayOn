@@ -1,6 +1,6 @@
-﻿using PlayOn.Common.Helpers;
-using PlayOn.Services.Data.Players.RequestData;
+﻿using PlayOn.Services.Data.Players.RequestData;
 using PlayOn.Services.Data.Players.ResponseModels;
+using PlayOn.Web.Extensions;
 using PlayOn.Web.ViewModels.Players;
 using System.Globalization;
 

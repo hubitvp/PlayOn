@@ -10,7 +10,7 @@ namespace PlayOn.Services.Contracts
     public interface IParticipationService
     {
         /// <summary>
-        /// Joins the user to a match, as a player or on the waitlist, subject to the participation rules.
+        /// Joins the user to a match, as a player or on the waitlist, subject to the participation rules. Returns validation errors, not found or a conflict when the join is not possible.
         /// </summary>
         /// <param name="request">The participation request containing the match and user identifiers.</param>
         /// <returns>A service response with the participant status, waitlist position and whether the match was confirmed.</returns>
@@ -18,7 +18,7 @@ namespace PlayOn.Services.Contracts
             JoinAsync(ParticipationRequestData request);
 
         /// <summary>
-        /// Removes the user from a match; a late leave counts as a strike and a freed spot may promote a waitlisted player.
+        /// Removes the user from a match, returning validation errors, not found or a conflict (organiser, closed match, not a participant) when it is not possible. Leaving a joined spot late counts as a strike, and a freed spot may promote a waitlisted player.
         /// </summary>
         /// <param name="request">The participation request containing the match and user identifiers.</param>
         /// <returns>A service response indicating whether the leave was a late cancel and whether another player was promoted.</returns>

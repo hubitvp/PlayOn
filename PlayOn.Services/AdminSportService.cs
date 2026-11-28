@@ -27,9 +27,10 @@ namespace PlayOn.Services
         }
 
         /// <summary>
-        /// Gets sports filtered by an optional name search, ordered by name. The page size is clamped to 1-50 and the page number to the available range.
+        /// Gets sports filtered by an optional name search, ordered by name. The requested page number and size are normalised by the page information.
         /// </summary>
-        /// <param name="request">The search and paging options.</param>
+        /// <param name="inputRequestData">The search options.</param>
+        /// <param name="pageRequestData">The requested page number and page size.</param>
         /// <returns>A page of sports, or a failure response when the request is invalid.</returns>
         public async Task<ServiceResponse<PageResult<AdminSportResponseModel>>>
             GetSportsAsync(
@@ -191,7 +192,7 @@ namespace PlayOn.Services
         }
 
         /// <summary>
-        /// Deletes a sport unless it is referenced by courts, matches or player preferences.
+        /// Permanently deletes a sport (hard delete) unless it is referenced by courts, matches or player preferences.
         /// </summary>
         /// <param name="sportId">The identifier of the sport to delete.</param>
         /// <returns>The identifier of the deleted sport, a not-found response when it does not exist, or a conflict response when it is in use.</returns>

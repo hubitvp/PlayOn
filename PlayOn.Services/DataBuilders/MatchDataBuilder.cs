@@ -95,7 +95,7 @@ internal static class MatchDataBuilder
     /// <param name="source">The details row.</param>
     /// <param name="userId">The identifier of the viewing user, or null for anonymous.</param>
     /// <param name="isManager">Whether the viewer is the organiser or an administrator.</param>
-    /// <param name="isOpenForChanges">Whether the match is open and not time-locked.</param>
+    /// <param name="isOpenForChanges">Whether the match is open or confirmed and not time-locked.</param>
     /// <param name="hasEnded">Whether the match has already ended.</param>
     /// <returns>The match details response model.</returns>
     internal static MatchDetailsResponseModel MatchDetailsRowToResponseModel(
@@ -406,7 +406,7 @@ internal static class MatchDataBuilder
     /// Creates a new open match entity from the request, with its event and the organiser as the first joined participant.
     /// </summary>
     /// <param name="source">The create request data.</param>
-    /// <param name="nowUtc">The timestamp to record as the organiser's join time.</param>
+    /// <param name="nowUtc">The current local timestamp, recorded as the organiser's join time.</param>
     /// <returns>The new match entity.</returns>
     internal static Match MatchCreateToEntity(
         MatchCreateRequestData source,

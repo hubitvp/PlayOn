@@ -161,7 +161,8 @@ namespace PlayOn.Data.Migrations
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasComment("Unique identifier of the user");
 
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
@@ -174,7 +175,8 @@ namespace PlayOn.Data.Migrations
                     b.Property<string>("City")
                         .IsRequired()
                         .HasMaxLength(60)
-                        .HasColumnType("nvarchar(60)");
+                        .HasColumnType("nvarchar(60)")
+                        .HasComment("City in which the member lives or plays");
 
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
@@ -183,7 +185,8 @@ namespace PlayOn.Data.Migrations
                     b.Property<string>("DisplayName")
                         .IsRequired()
                         .HasMaxLength(40)
-                        .HasColumnType("nvarchar(40)");
+                        .HasColumnType("nvarchar(40)")
+                        .HasComment("Public display name of the member");
 
                     b.Property<string>("Email")
                         .HasMaxLength(256)
@@ -199,7 +202,8 @@ namespace PlayOn.Data.Migrations
                         .HasComment("Full name of the member");
 
                     b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasComment("Indicates whether the member account is active");
 
                     b.Property<DateOnly>("JoinDate")
                         .HasColumnType("date")
@@ -212,7 +216,8 @@ namespace PlayOn.Data.Migrations
                         .HasColumnType("datetimeoffset");
 
                     b.Property<int>("MatchesPlayed")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("Total number of matches the member has played");
 
                     b.Property<string>("NormalizedEmail")
                         .HasMaxLength(256)
@@ -232,7 +237,8 @@ namespace PlayOn.Data.Migrations
                         .HasColumnType("bit");
 
                     b.Property<int?>("ReliabilityScore")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("Optional reliability score of the member");
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
@@ -263,22 +269,27 @@ namespace PlayOn.Data.Migrations
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasComment("Unique identifier of the court");
 
                     b.Property<int>("Capacity")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("Maximum number of people the court can accommodate");
 
                     b.Property<decimal>("HourlyPrice")
                         .HasPrecision(10, 2)
-                        .HasColumnType("decimal(10,2)");
+                        .HasColumnType("decimal(10,2)")
+                        .HasComment("Price for renting the court for one hour");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(40)
-                        .HasColumnType("nvarchar(40)");
+                        .HasColumnType("nvarchar(40)")
+                        .HasComment("Name of the court");
 
                     b.Property<int>("Surface")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("Type of playing surface of the court");
 
                     b.HasKey("Id");
 
@@ -288,10 +299,12 @@ namespace PlayOn.Data.Migrations
             modelBuilder.Entity("PlayOn.Data.Models.CourtSport", b =>
                 {
                     b.Property<Guid>("CourtId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasComment("Identifier of the court");
 
                     b.Property<Guid>("SportId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasComment("Identifier of the sport");
 
                     b.HasKey("CourtId", "SportId");
 
@@ -303,16 +316,20 @@ namespace PlayOn.Data.Migrations
             modelBuilder.Entity("PlayOn.Data.Models.Event", b =>
                 {
                     b.Property<Guid>("MatchId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasComment("Identifier of the match this event belongs to");
 
                     b.Property<Guid>("SportId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasComment("Identifier of the sport being played");
 
                     b.Property<Guid>("CourtId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasComment("Identifier of the court where the event takes place");
 
                     b.Property<Guid>("VenueId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasComment("Identifier of the venue where the event takes place");
 
                     b.HasKey("MatchId", "SportId", "CourtId", "VenueId");
 
@@ -333,54 +350,68 @@ namespace PlayOn.Data.Migrations
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasComment("Unique identifier of the match");
 
                     b.Property<string>("CancelReason")
                         .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("nvarchar(500)")
+                        .HasComment("Optional reason given when the match was cancelled");
 
                     b.Property<string>("Description")
                         .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
+                        .HasColumnType("nvarchar(1000)")
+                        .HasComment("Optional description of the match");
 
                     b.Property<int>("DurationMinutes")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("Duration of the match in minutes");
 
                     b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasComment("Soft-delete flag indicating whether the match has been deleted");
 
                     b.Property<int>("MaxPlayers")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("Maximum number of players allowed to join the match");
 
                     b.Property<int>("MaxSkill")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("Maximum skill level allowed to join the match");
 
                     b.Property<int>("MinPlayers")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("Minimum number of players required for the match to take place");
 
                     b.Property<int>("MinSkill")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("Minimum skill level required to join the match");
 
                     b.Property<Guid>("OrganiserId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasComment("Identifier of the user who organises the match");
 
                     b.Property<decimal>("PricePerPlayer")
                         .HasPrecision(10, 2)
-                        .HasColumnType("decimal(10,2)");
+                        .HasColumnType("decimal(10,2)")
+                        .HasComment("Price each player pays to participate in the match");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
+                        .HasColumnType("rowversion")
+                        .HasComment("Concurrency token used for optimistic concurrency control");
 
                     b.Property<int>("Status")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("Current status of the match");
 
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(80)
-                        .HasColumnType("nvarchar(80)");
+                        .HasColumnType("nvarchar(80)")
+                        .HasComment("Title of the match");
 
                     b.HasKey("Id");
 
@@ -392,22 +423,28 @@ namespace PlayOn.Data.Migrations
             modelBuilder.Entity("PlayOn.Data.Models.MatchParticipant", b =>
                 {
                     b.Property<Guid>("MatchId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasComment("Identifier of the match");
 
                     b.Property<Guid>("UserId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasComment("Identifier of the participating user");
 
                     b.Property<bool>("IsLateCancel")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasComment("Indicates whether the user cancelled too close to the start of the match");
 
                     b.Property<DateTime>("JoinedOn")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("Date and time the user joined the match");
 
                     b.Property<int>("Status")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("Current status of the participation");
 
                     b.Property<DateTime>("StatusChangedOn")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("Date and time the participation status last changed");
 
                     b.HasKey("MatchId", "UserId");
 
@@ -420,27 +457,34 @@ namespace PlayOn.Data.Migrations
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasComment("Unique identifier of the notification");
 
                     b.Property<DateTime>("CreatedOn")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasComment("Date and time the notification was created");
 
                     b.Property<bool>("IsRead")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasComment("Indicates whether the user has read the notification");
 
                     b.Property<Guid?>("MatchId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasComment("Optional identifier of the match the notification relates to");
 
                     b.Property<string>("Message")
                         .IsRequired()
                         .HasMaxLength(300)
-                        .HasColumnType("nvarchar(300)");
+                        .HasColumnType("nvarchar(300)")
+                        .HasComment("Text content of the notification");
 
                     b.Property<int>("Type")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("Type of the notification");
 
                     b.Property<Guid>("UserId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasComment("Identifier of the user receiving the notification");
 
                     b.HasKey("Id");
 
@@ -454,23 +498,29 @@ namespace PlayOn.Data.Migrations
             modelBuilder.Entity("PlayOn.Data.Models.PlayerRating", b =>
                 {
                     b.Property<Guid>("MatchId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasComment("Identifier of the match the rating was given for");
 
                     b.Property<Guid>("RaterId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasComment("Identifier of the user who gave the rating");
 
                     b.Property<Guid>("RatedUserId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasComment("Identifier of the user who received the rating");
 
                     b.Property<string>("Comment")
                         .HasMaxLength(300)
-                        .HasColumnType("nvarchar(300)");
+                        .HasColumnType("nvarchar(300)")
+                        .HasComment("Optional text comment accompanying the rating");
 
                     b.Property<bool>("IsHidden")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasComment("Indicates whether the rating is hidden from public view");
 
                     b.Property<int>("Score")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("Numeric score given to the rated user");
 
                     b.HasKey("MatchId", "RaterId", "RatedUserId");
 
@@ -485,21 +535,26 @@ namespace PlayOn.Data.Migrations
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasComment("Unique identifier of the sport");
 
                     b.Property<int>("DefaultMaxPlayers")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("Default maximum number of players for a match of this sport");
 
                     b.Property<int>("DefaultMinPlayers")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("Default minimum number of players for a match of this sport");
 
                     b.Property<int>("Icon")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("Icon used to visually represent the sport");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(40)
-                        .HasColumnType("nvarchar(40)");
+                        .HasColumnType("nvarchar(40)")
+                        .HasComment("Name of the sport");
 
                     b.HasKey("Id");
 
@@ -512,13 +567,16 @@ namespace PlayOn.Data.Migrations
             modelBuilder.Entity("PlayOn.Data.Models.SportPreference", b =>
                 {
                     b.Property<Guid>("UserId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasComment("Identifier of the user who owns the preference");
 
                     b.Property<Guid>("SportId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasComment("Identifier of the preferred sport");
 
                     b.Property<int>("SkillLevel")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasComment("Skill level of the user in the preferred sport");
 
                     b.HasKey("UserId", "SportId");
 
@@ -531,45 +589,56 @@ namespace PlayOn.Data.Migrations
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasComment("Unique identifier of the venue");
 
                     b.Property<string>("Address")
                         .IsRequired()
                         .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
+                        .HasColumnType("nvarchar(150)")
+                        .HasComment("Street address of the venue");
 
                     b.Property<string>("City")
                         .IsRequired()
                         .HasMaxLength(60)
-                        .HasColumnType("nvarchar(60)");
+                        .HasColumnType("nvarchar(60)")
+                        .HasComment("City in which the venue is located");
 
                     b.Property<TimeOnly>("ClosesAt")
-                        .HasColumnType("time");
+                        .HasColumnType("time")
+                        .HasComment("Time the venue closes");
 
                     b.Property<DateOnly>("Date")
-                        .HasColumnType("date");
+                        .HasColumnType("date")
+                        .HasComment("Date of the event held at the venue");
 
                     b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasComment("Soft-delete flag indicating whether the venue has been deleted");
 
                     b.Property<decimal>("Latitude")
                         .HasPrecision(9, 6)
-                        .HasColumnType("decimal(9,6)");
+                        .HasColumnType("decimal(9,6)")
+                        .HasComment("Geographic latitude of the venue");
 
                     b.Property<decimal>("Longitude")
                         .HasPrecision(9, 6)
-                        .HasColumnType("decimal(9,6)");
+                        .HasColumnType("decimal(9,6)")
+                        .HasComment("Geographic longitude of the venue");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(80)
-                        .HasColumnType("nvarchar(80)");
+                        .HasColumnType("nvarchar(80)")
+                        .HasComment("Name of the venue");
 
                     b.Property<TimeOnly>("OpensAt")
-                        .HasColumnType("time");
+                        .HasColumnType("time")
+                        .HasComment("Time the venue opens");
 
                     b.Property<TimeOnly>("StartsAt")
-                        .HasColumnType("time");
+                        .HasColumnType("time")
+                        .HasComment("Time the event starts");
 
                     b.HasKey("Id");
 

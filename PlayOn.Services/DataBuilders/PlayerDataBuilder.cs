@@ -69,7 +69,7 @@ public static class PlayerDataBuilder
     /// <param name="ratingCount">The number of visible ratings.</param>
     /// <param name="ratingSum">The sum of visible rating scores.</param>
     /// <param name="skills">The player's skills.</param>
-    /// <param name="recentRatings">The recent rated comments.</param>
+    /// <param name="recentRatings">The visible rated comments (capped in number, not ordered by date).</param>
     /// <param name="isOwnProfile">Whether the viewer is the profile owner.</param>
     /// <returns>The profile response model.</returns>
     internal static PlayerProfileResponseModel

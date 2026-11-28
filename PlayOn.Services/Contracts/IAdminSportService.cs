@@ -12,7 +12,8 @@ namespace PlayOn.Services.Contracts
         /// <summary>
         /// Gets a filtered, paged list of sports.
         /// </summary>
-        /// <param name="request">The search and paging options.</param>
+        /// <param name="inputRequestData">The search options.</param>
+        /// <param name="pageRequestData">The requested page number and page size.</param>
         /// <returns>A page of sports, or a failure response when the request is invalid.</returns>
         Task<ServiceResponse<PageResult<AdminSportResponseModel>>>
             GetSportsAsync(
@@ -44,7 +45,7 @@ namespace PlayOn.Services.Contracts
             UpdateAsync(AdminSportUpdateRequestData request);
 
         /// <summary>
-        /// Deletes a sport that is not in use.
+        /// Permanently deletes a sport (hard delete) that is not in use.
         /// </summary>
         /// <param name="sportId">The identifier of the sport to delete.</param>
         /// <returns>The identifier of the deleted sport, or a not-found or conflict response.</returns>

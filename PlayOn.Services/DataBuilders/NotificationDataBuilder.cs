@@ -73,7 +73,7 @@ public static class NotificationDataBuilder
     /// <param name="type">The notification type.</param>
     /// <param name="message">The notification message.</param>
     /// <param name="matchId">The optional related match identifier.</param>
-    /// <param name="nowUtc">The creation time in UTC.</param>
+    /// <param name="nowUtc">The creation timestamp (local time as supplied by the service).</param>
     /// <returns>The new notification entity, marked as unread.</returns>
     public static Notification
         NotificationToEntity(

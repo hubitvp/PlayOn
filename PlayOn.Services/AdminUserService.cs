@@ -45,7 +45,8 @@ namespace PlayOn.Services
         /// <summary>
         /// Gets users filtered by an optional search term (name, city or email) and an active/inactive status, ordered by display name, and marks which are administrators.
         /// </summary>
-        /// <param name="request">The search, status filter and paging options.</param>
+        /// <param name="inputRequestData">The search term and status filter.</param>
+        /// <param name="pageRequestData">The requested page number and page size.</param>
         /// <returns>A page of users, or a failure response when the request or status filter is invalid.</returns>
         public async Task<ServiceResponse<PageResult<AdminUserResponseModel>>>
             GetUsersAsync(
@@ -168,7 +169,7 @@ namespace PlayOn.Services
         /// Grants or revokes the administrator role for a user. Administrators cannot remove their own rights.
         /// </summary>
         /// <param name="request">The target user, the desired administrator state and the acting administrator.</param>
-        /// <returns>The user identifier (also when nothing changed), a not-found response when the user does not exist, or a conflict response for self-removal or when the role change fails.</returns>
+        /// <returns>The user identifier (also when nothing changed), a not-found response when the user does not exist, or a conflict response for self-removal or when the role change fails, or a failure response when validation fails.</returns>
         public async Task<ServiceResponse<Guid>>
             SetAdministratorAsync(AdminUserRoleRequestData request)
         {

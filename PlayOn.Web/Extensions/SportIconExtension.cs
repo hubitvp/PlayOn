@@ -1,6 +1,6 @@
 ﻿using PlayOn.Common.Enums;
 
-namespace PlayOn.Common.Helpers
+namespace PlayOn.Web.Extensions
 {
     public static class SportIconExtension
     {

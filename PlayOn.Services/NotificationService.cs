@@ -185,7 +185,7 @@ namespace PlayOn.Services
         }
 
         /// <summary>
-        /// Counts the notifications, clamps the page size to 1-50 and the page number to the valid range, and loads that page ordered by creation date then id, both descending.
+        /// Counts the notifications, builds the page information from the requested page number and size, and loads that page ordered by creation date then id, both descending.
         /// </summary>
         /// <param name="query">The notification query.</param>
         /// <param name="pageRequestData">The requested page number and page size.</param>

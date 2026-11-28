@@ -77,7 +77,7 @@ namespace PlayOn.Services
         }
 
         /// <summary>
-        /// Counts the venues, clamps the page size to 1-50 and the page number to the valid range, and loads that page ordered by date, times, name, city and id.
+        /// Counts the venues, builds the page information from the requested page number and size, and loads that page ordered by date, times, name, city and id.
         /// </summary>
         /// <param name="query">The filtered venue query.</param>
         /// <param name="pageRequestData">The requested page number and page size.</param>

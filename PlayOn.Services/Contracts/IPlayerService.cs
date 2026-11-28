@@ -24,7 +24,7 @@ namespace PlayOn.Services.Contracts
         /// Gets the data needed to edit the user's own profile and sport skill levels.
         /// </summary>
         /// <param name="userId">The identifier of the user to edit.</param>
-        /// <returns>A service response with the edit model, or not found.</returns>
+        /// <returns>A service response with the edit model, or not found only if the user does not exist (inactive users are included).</returns>
         Task<ServiceResponse<PlayerEditResponseModel>>
             GetForEditAsync(Guid userId);
 

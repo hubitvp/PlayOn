@@ -257,7 +257,7 @@ namespace PlayOn.Services
         }
 
         /// <summary>
-        /// Counts the matches, clamps the page size to 1-50 and the page number to the valid range, and loads that page ordered by venue date, start time, sport name, venue name and id.
+        /// Counts the matches, builds the page information from the requested page number and size, and loads that page ordered by venue date, start time, sport name, venue name and id.
         /// </summary>
         /// <param name="query">The filtered match query.</param>
         /// <param name="pageRequestData">The requested page number and page size.</param>

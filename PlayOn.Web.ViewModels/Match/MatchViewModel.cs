@@ -83,7 +83,7 @@ namespace PlayOn.Web.ViewModels.Match
         /// <summary>
         /// Page of match cards found.
         /// </summary>
-        public PageResultViewModel<MatchCardViewModel> Page { get; set; } = null!;
+        public PageResultViewModel<MatchCardViewModel>? Page { get; set; }
 
 
         /// <summary>

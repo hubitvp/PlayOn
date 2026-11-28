@@ -9,7 +9,7 @@ namespace PlayOn.Services.Contracts
     public interface IVenueService
     {
         /// <summary>
-        /// Returns one page of upcoming venues.
+        /// Returns one page of upcoming, undeleted venues that host an open or confirmed match.
         /// </summary>
         /// <param name="pageRequestData">The requested page number and page size.</param>
         /// <returns>A response with the page of venues, or validation errors.</returns>

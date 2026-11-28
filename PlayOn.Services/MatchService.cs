@@ -87,7 +87,7 @@ namespace PlayOn.Services
         }
 
         /// <summary>
-        /// Returns a page of upcoming, undeleted open or confirmed matches filtered by sport, city, search term, skill and free spots, and sorted as requested. Page size is limited to 1-50 and the page number is clamped to the valid range.
+        /// Returns a page of upcoming, undeleted open or confirmed matches filtered by sport, city, search term, skill and free spots, and sorted as requested. The requested page number and size are normalised by the page information.
         /// </summary>
         /// <param name="searchRequestData">The search filters and sort order.</param>
         /// <param name="pageRequestData">The paging parameters.</param>
@@ -211,7 +211,7 @@ namespace PlayOn.Services
         }
 
         /// <summary>
-        /// Gets undeleted, unbooked venue slots dated at least three days ahead, or from the given date if later.
+        /// Gets undeleted, unbooked venue slots dated at least the minimum days ahead of today, or from the given date if later.
         /// </summary>
         /// <param name="from">The earliest date wanted, or null for the minimum allowed date.</param>
         /// <returns>A response with the venue slot options ordered by date and start time.</returns>
@@ -711,10 +711,10 @@ namespace PlayOn.Services
         }
 
         /// <summary>
-        /// Determines whether a date is within the three-day lock window before the match, or already past.
+        /// Determines whether a date is within the lock window before the match (the minimum days ahead for booking), or already past.
         /// </summary>
         /// <param name="date">The date of the match.</param>
-        /// <returns>True if the date is less than three days from today; otherwise false.</returns>
+        /// <returns>True if the date is earlier than today plus the minimum days ahead; otherwise false.</returns>
         private bool IsTimeLocked(DateOnly date)
         {
             DateOnly today = DateOnly.FromDateTime(timeProvider.GetLocalNow().LocalDateTime);

@@ -13,8 +13,8 @@ using PlayOn.Services.DataBuilders;
 using System.ComponentModel.DataAnnotations;
 using System.Data;
 using static PlayOn.Common.ApplicationConstants.ParticipationRules;
-using static PlayOn.Services.Constants.RetryPolicy;
 using static PlayOn.Services.Constants.ParticipationMessages;
+using static PlayOn.Services.Constants.RetryPolicy;
 
 namespace PlayOn.Services
 {
@@ -54,8 +54,9 @@ namespace PlayOn.Services
 
         /// <summary>
         /// Joins the user to a match inside a serializable transaction, retrying on concurrency conflicts.
-        /// The user is added as joined while spots remain, otherwise waitlisted; the match becomes confirmed (and participants are notified) once the minimum player count is reached.
-        /// Returns not found for missing or deleted matches and a conflict if the match is closed, the user is already part of it, or retries are exhausted; join-rule violations (strike block, skill range, overlapping booking) are returned as validation failures.
+        /// The user is added as joined while spots remain, otherwise waitlisted; a user who previously cancelled is re-activated on the existing record.
+        /// When a joined (not waitlisted) user brings an open match to the minimum player count, the match becomes confirmed and a notification is added for every joined participant.
+        /// Returns validation errors for an invalid request, not found for missing or deleted matches, and a conflict if the match is closed, the user already has a non-cancelled participation (joined, waitlisted, attended or no-show), a unique key is violated, or retries are exhausted; join-rule violations (strike block, skill range, overlapping booking) are returned as validation failures.
         /// </summary>
         /// <param name="request">The participation request containing the match and user identifiers.</param>
         /// <returns>A service response with the resulting participant status, waitlist position and whether the match was confirmed.</returns>
@@ -227,7 +228,8 @@ namespace PlayOn.Services
         /// <summary>
         /// Removes the user from a match inside a serializable transaction, retrying on concurrency conflicts.
         /// Leaving a joined spot less than the late-cancel threshold before the start counts as a late cancel (a strike) and notifies the user. A freed spot promotes the first eligible waitlisted player, and the match status is moved between open and confirmed according to the minimum player count.
-        /// Returns not found for missing or deleted matches and a conflict if the user is the organiser, the match is closed, or the user is not part of it.
+        /// Leaving from the waitlist never counts as a late cancel and never promotes anyone.
+        /// Returns validation errors for an invalid request, not found for missing or deleted matches, and a conflict if the user is the organiser, the match is closed, the user is not part of it, or retries are exhausted.
         /// </summary>
         /// <param name="request">The participation request containing the match and user identifiers.</param>
         /// <returns>A service response indicating whether the leave was a late cancel and whether another player was promoted.</returns>
@@ -386,7 +388,7 @@ namespace PlayOn.Services
 
         /// <summary>
         /// Returns one page of the user's matches for the selected tab (upcoming, waitlist, past or cancelled).
-        /// The page size is clamped to 1-50 and the page number to the valid range.
+        /// The requested page number and size are normalised by the page information.
         /// </summary>
         /// <param name="requestData">The request containing the user and the selected tab.</param>
         /// <param name="pageRequestData">The requested page number and page size.</param>

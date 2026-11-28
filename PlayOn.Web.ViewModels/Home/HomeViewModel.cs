@@ -31,7 +31,7 @@ namespace PlayOn.Web.ViewModels.Home
         /// <summary>
         /// Page of match cards found.
         /// </summary>
-        public PageResultViewModel<HomeMatchCardViewModel> Page { get; set; } = null!;
+        public PageResultViewModel<HomeMatchCardViewModel>? Page { get; set; }
         /// <summary>
         /// Sports available in the filter.
         /// </summary>

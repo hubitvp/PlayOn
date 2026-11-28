@@ -3,6 +3,7 @@ using PlayOn.Common.Helpers;
 using PlayOn.Services.Data.Home.RequestData;
 using PlayOn.Services.Data.Home.ResponseModels;
 using PlayOn.Web.DataBuilders.Formatting;
+using PlayOn.Web.Extensions;
 using PlayOn.Web.ViewModels.Home;
 using System.Collections.Immutable;
 using System.Globalization;

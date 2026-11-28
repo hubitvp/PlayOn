@@ -49,7 +49,7 @@ namespace PlayOn.Services
         }
 
         /// <summary>
-        /// Builds the public profile of an active player, including attendance, no-show and late-cancel counts, average of visible ratings, skills and recent rated comments.
+        /// Builds the public profile of an active player, including attendance, no-show and late-cancel counts, average of visible ratings, skills and up to the configured number of visible ratings that have a comment (ordered by match, rater and rated-user identifiers, not by date).
         /// </summary>
         /// <param name="userId">The identifier of the viewing user; used to flag the player's own profile.</param>
         /// <param name="targetProfileId">The identifier of the player whose profile is requested.</param>

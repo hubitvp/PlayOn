@@ -35,7 +35,8 @@ namespace PlayOn.Services
         /// <summary>
         /// Gets venue slots filtered by an optional search term (name, city or address) and a free, booked or deleted status, ordered by date and start time.
         /// </summary>
-        /// <param name="request">The search, status filter and paging options.</param>
+        /// <param name="inputRequestData">The search term and status filter.</param>
+        /// <param name="pageRequestData">The requested page number and page size.</param>
         /// <returns>A page of venues, or a failure response when the request or status filter is invalid.</returns>
         public async Task<ServiceResponse<PageResult<AdminVenueResponseModel>>>
             GetVenuesAsync(

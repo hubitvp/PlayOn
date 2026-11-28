@@ -12,7 +12,8 @@ namespace PlayOn.Services.Contracts
         /// <summary>
         /// Gets a filtered, paged list of venue slots.
         /// </summary>
-        /// <param name="request">The search, status filter and paging options.</param>
+        /// <param name="inputRequestData">The search term and status filter.</param>
+        /// <param name="pageRequestData">The requested page number and page size.</param>
         /// <returns>A page of venues, or a failure response when the request is invalid.</returns>
         Task<ServiceResponse<PageResult<AdminVenueResponseModel>>>
             GetVenuesAsync(
@@ -31,7 +32,7 @@ namespace PlayOn.Services.Contracts
         /// Creates a new venue slot.
         /// </summary>
         /// <param name="request">The data of the venue slot to create.</param>
-        /// <returns>The identifier of the created venue, or a failure response when validation fails.</returns>
+        /// <returns>The identifier of the created venue, or a failure response when validation fails, the date is in the past or the slot already exists.</returns>
         Task<ServiceResponse<Guid>>
             CreateAsync(AdminVenueCreateRequestData request);
 
