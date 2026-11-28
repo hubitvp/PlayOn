@@ -1,5 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using PlayOn.Common.Helpers;
 using PlayOn.Data.Models;
 using PlayOn.Data.RepositoryContract;
 using PlayOn.Services.Contracts;
@@ -198,29 +197,20 @@ namespace PlayOn.Services
         {
             var totalCount = await query.CountAsync();
 
-            var pageSize = Math.Clamp(
-                pageRequestData.PageSize, 1, 50);
-
-            var totalPages = Math.Max(
-                1,
-                (int)Math.Ceiling(totalCount / (double)pageSize));
-
-            var pageNumber = Math.Clamp(
-                pageRequestData.Page, 1, totalPages);
+            var pageInfo = new PageInfo(
+                requestedPageNumber: pageRequestData.PageNumber,
+                requestedPageSize: pageRequestData.PageSize,
+                totalItemsCount: totalCount);
 
             var items = await query
                 .OrderByDescending(x => x.CreatedOn)
                 .ThenByDescending(x => x.Id)
-                .Skip((pageNumber - 1) * pageSize)
-                .Take(pageSize)
+                .Skip((pageInfo.PageNumber - 1) * pageInfo.PageSize)
+                .Take(pageInfo.PageSize)
                 .Select(NotificationDataBuilder.NotificationProjection())
                 .ToListAsync();
 
-            return new PageResult<NotificationResponseModelData>(
-                items,
-                pageNumber,
-                pageSize,
-                totalCount);
+            return new PageResult<NotificationResponseModelData>(items, pageInfo);
         }
     }
 }

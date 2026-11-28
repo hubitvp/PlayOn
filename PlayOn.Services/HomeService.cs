@@ -1,8 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PlayOn.Common.Enums;
-using PlayOn.Common.Helpers;
 using PlayOn.Data.Models;
 using PlayOn.Data.RepositoryContract;
+using PlayOn.Services.Constants;
 using PlayOn.Services.Contracts;
 using PlayOn.Services.Data;
 using PlayOn.Services.Data.Home.RequestData;
@@ -156,7 +156,7 @@ namespace PlayOn.Services
             return new[]
             {
                 new ValidationResult(
-                    "Select a valid sport.",
+                    ValidationMessages.InvalidSport,
                     new[] { nameof(HomeSearchRequestData.SportId) })
             };
         }
@@ -250,7 +250,7 @@ namespace PlayOn.Services
 
             DateOnly startDate = (from.HasValue && from.Value > today)
                 ? from.Value
-                : today.AddDays(1);
+                : today.AddDays(HomeSearchRules.EarliestStartOffsetDays);
 
             return query.Where(x =>
                 x.Event!.Venue.Date >= startDate);
@@ -269,15 +269,10 @@ namespace PlayOn.Services
         {
             var totalCount = await query.CountAsync();
 
-            var pageSize = Math.Clamp(
-                pageRequestData.PageSize, 1, 50);
-
-            var totalPages = Math.Max(
-                1,
-                (int)Math.Ceiling(totalCount / (double)pageSize));
-
-            var pageNumber = Math.Clamp(
-                pageRequestData.Page, 1, totalPages);
+            var pageInfo = new PageInfo(
+                requestedPageNumber: pageRequestData.PageNumber,
+                requestedPageSize: pageRequestData.PageSize,
+                totalItemsCount: totalCount);
 
             var items = await query
                 .OrderBy(x => x.Event!.Venue.Date)
@@ -285,16 +280,12 @@ namespace PlayOn.Services
                 .ThenBy(x => x.Event!.Sport.Name)
                 .ThenBy(x => x.Event!.Venue.Name)
                 .ThenBy(x => x.Id)
-                .Skip((pageNumber - 1) * pageSize)
-                .Take(pageSize)
+                .Skip((pageInfo.PageNumber - 1) * pageInfo.PageSize)
+                .Take(pageInfo.PageSize)
                 .Select(HomeDataBuilder.HomeMatchCardProjection())
                 .ToListAsync();
 
-            return new PageResult<HomeMatchCardResponseModel>(
-                items,
-                pageNumber,
-                pageSize,
-                totalCount);
+            return new PageResult<HomeMatchCardResponseModel>(items, pageInfo);
         }
     }
 }

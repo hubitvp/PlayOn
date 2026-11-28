@@ -1,5 +1,4 @@
-﻿using PlayOn.Common.Helpers;
-using PlayOn.Services.Data;
+﻿using PlayOn.Services.Data;
 using PlayOn.Services.Data.AdminUsers.RequestData;
 using PlayOn.Services.Data.AdminUsers.ResponseModels;
 
@@ -16,7 +15,9 @@ namespace PlayOn.Services.Contracts
         /// <param name="request">The search, status filter and paging options.</param>
         /// <returns>A page of users, or a failure response when the request is invalid.</returns>
         Task<ServiceResponse<PageResult<AdminUserResponseModel>>>
-            GetUsersAsync(AdminUserQueryRequestData request);
+            GetUsersAsync(
+                AdminUserQueryRequestData inputRequestData,
+                PageRequestData pageRequestData);
 
         /// <summary>
         /// Activates or deactivates a user account.

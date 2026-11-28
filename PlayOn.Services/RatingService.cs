@@ -2,6 +2,7 @@
 using PlayOn.Common.Enums;
 using PlayOn.Data.Models;
 using PlayOn.Data.RepositoryContract;
+using PlayOn.Services.Constants;
 using PlayOn.Services.Contracts;
 using PlayOn.Services.Data;
 using PlayOn.Services.Data.Ratings;
@@ -97,7 +98,7 @@ namespace PlayOn.Services
             if (entries.Count == 0)
             {
                 return ServiceResponse<int>
-                    .Failure("Rate at least one player.", "Players");
+                    .Failure(RatingMessages.NothingToRate, FormMembers.Players);
             }
 
             var info = await GetInfoAsync(request.MatchId);
@@ -134,7 +135,7 @@ namespace PlayOn.Services
                 .Select(x => NotificationDataBuilder.NotificationToEntity(
                     x.RatedUserId,
                     NotificationType.RatingReceived,
-                    $"You received a new rating after \"{info!.Title}\".",
+                    string.Format(RatingMessages.ReceivedNotificationFormat, info!.Title),
                     request.MatchId,
                     nowUtc))
                 .ToList();
@@ -190,7 +191,7 @@ namespace PlayOn.Services
             if (info.Status != MatchStatus.Completed)
             {
                 return ServiceResponse<T>
-                    .Conflict("You can rate players after the match is completed.");
+                    .Conflict(RatingMessages.MatchNotCompleted);
             }
 
             return null;
@@ -238,12 +239,12 @@ namespace PlayOn.Services
             for (var i = 0; i < entries.Count; i++)
             {
                 var entry = entries[i];
-                var scoreMember = $"Players[{i}].Score";
+                var scoreMember = string.Format(FormMembers.RatingScoreFormat, i);
 
                 if (entry.Score < MinRatingScore || entry.Score > MaxRatingScore)
                 {
                     errors.Add(new ValidationResult(
-                        $"The score must be between {MinRatingScore} and {MaxRatingScore}.",
+                        string.Format(RatingMessages.ScoreRangeFormat, MinRatingScore, MaxRatingScore),
                         new[] { scoreMember }));
                 }
 
@@ -251,8 +252,8 @@ namespace PlayOn.Services
                     && comment.Trim().Length > CommentMaxLength)
                 {
                     errors.Add(new ValidationResult(
-                        $"The comment can have at most {CommentMaxLength} characters.",
-                        new[] { $"Players[{i}].Comment" }));
+                        string.Format(RatingMessages.CommentMaxLengthFormat, CommentMaxLength),
+                        new[] { string.Format(FormMembers.RatingCommentFormat, i) }));
                 }
 
                 if (entry.RatedUserId == Guid.Empty
@@ -260,7 +261,7 @@ namespace PlayOn.Services
                     || !seenPlayerIds.Add(entry.RatedUserId))
                 {
                     errors.Add(new ValidationResult(
-                        "This player cannot be rated for this match.",
+                        RatingMessages.PlayerNotRatable,
                         new[] { scoreMember }));
                 }
             }

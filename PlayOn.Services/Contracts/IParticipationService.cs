@@ -1,5 +1,4 @@
-﻿using PlayOn.Common.Helpers;
-using PlayOn.Services.Data;
+﻿using PlayOn.Services.Data;
 using PlayOn.Services.Data.Participation.RequestData;
 using PlayOn.Services.Data.Participation.ResponseModels;
 

@@ -6,6 +6,7 @@ using PlayOn.Services.Contracts;
 using PlayOn.Services.Data;
 using PlayOn.Services.Data.AdminDashboard.ResponseModels;
 using PlayOn.Services.DataBuilders;
+using static PlayOn.Services.Constants.AdminDashboard;
 
 namespace PlayOn.Services
 {
@@ -14,7 +15,6 @@ namespace PlayOn.Services
     /// </summary>
     public class AdminDashboardService : IAdminDashboardService
     {
-        private const int UpcomingMatchesToShow = 5;
 
         private readonly IRepository<ApplicationUser> userRepository;
         private readonly IRepository<Match> matchRepository;

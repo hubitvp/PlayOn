@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PlayOn.Common.Enums;
-using PlayOn.Common.Helpers;
 using PlayOn.Data.Models;
 using PlayOn.Data.RepositoryContract;
 using PlayOn.Services.Contracts;
@@ -90,15 +89,10 @@ namespace PlayOn.Services
         {
             var totalCount = await query.CountAsync();
 
-            var pageSize = Math.Clamp(
-                pageRequestData.PageSize, 1, 50);
-
-            var totalPages = Math.Max(
-                1,
-                (int)Math.Ceiling(totalCount / (double)pageSize));
-
-            var pageNumber = Math.Clamp(
-                pageRequestData.Page, 1, totalPages);
+            var pageInfo = new PageInfo(
+                requestedPageNumber: pageRequestData.PageNumber,
+                requestedPageSize: pageRequestData.PageSize,
+                totalItemsCount: totalCount);
 
             var items = await query
                 .OrderBy(x => x.Date)
@@ -108,16 +102,12 @@ namespace PlayOn.Services
                 .ThenBy(x => x.Name)
                 .ThenBy(x => x.City)
                 .ThenBy(x => x.Id)
-                .Skip((pageNumber - 1) * pageSize)
-                .Take(pageSize)
+                .Skip((pageInfo.PageNumber - 1) * pageInfo.PageSize)
+                .Take(pageInfo.PageSize)
                 .Select(VenueDataBuilder.VenueProjection())
                 .ToListAsync();
 
-            return new PageResult<VenueResponseModel>(
-                items,
-                pageNumber,
-                pageSize,
-                totalCount);
+            return new PageResult<VenueResponseModel>(items, pageInfo);
         }
     }
 }

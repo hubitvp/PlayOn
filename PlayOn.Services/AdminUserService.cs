@@ -2,9 +2,9 @@
 using Microsoft.EntityFrameworkCore;
 using PlayOn.Common.ApplicationConstants;
 using PlayOn.Common.Enums;
-using PlayOn.Common.Helpers;
 using PlayOn.Data.Models;
 using PlayOn.Data.RepositoryContract;
+using PlayOn.Services.Constants;
 using PlayOn.Services.Contracts;
 using PlayOn.Services.Data;
 using PlayOn.Services.Data.AdminUsers.RequestData;
@@ -48,26 +48,28 @@ namespace PlayOn.Services
         /// <param name="request">The search, status filter and paging options.</param>
         /// <returns>A page of users, or a failure response when the request or status filter is invalid.</returns>
         public async Task<ServiceResponse<PageResult<AdminUserResponseModel>>>
-            GetUsersAsync(AdminUserQueryRequestData request)
+            GetUsersAsync(
+                AdminUserQueryRequestData inputRequestData,
+                PageRequestData pageRequestData)
         {
-            ArgumentNullException.ThrowIfNull(request);
+            ArgumentNullException.ThrowIfNull(inputRequestData);
 
-            var errors = ServiceRequestDataValidator.Validate(request);
+            var errors = ServiceRequestDataValidator.Validate(inputRequestData);
             if (errors.Any())
             {
                 return ServiceResponse<PageResult<AdminUserResponseModel>>.Failure(errors);
             }
 
-            if (!Enum.IsDefined(request.Status))
+            if (!Enum.IsDefined(inputRequestData.Status))
             {
                 return ServiceResponse<PageResult<AdminUserResponseModel>>.Failure(
-                    "Select a valid status filter.",
-                    nameof(request.Status));
+                    ValidationMessages.InvalidStatusFilter,
+                    nameof(inputRequestData.Status));
             }
 
             var query = userRepository.Query();
 
-            var term = request.Search?.Trim();
+            var term = inputRequestData.Search?.Trim();
             if (!string.IsNullOrWhiteSpace(term))
             {
                 query = query.Where(x =>
@@ -76,7 +78,7 @@ namespace PlayOn.Services
                     || (x.Email != null && x.Email.Contains(term)));
             }
 
-            query = request.Status switch
+            query = inputRequestData.Status switch
             {
                 UserStatusFilter.Active => query.Where(x => x.IsActive),
                 UserStatusFilter.Inactive => query.Where(x => !x.IsActive),
@@ -85,15 +87,16 @@ namespace PlayOn.Services
 
             var totalCount = await query.CountAsync();
 
-            var pageSize = Math.Clamp(request.PageSize, 1, 50);
-            var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));
-            var pageNumber = Math.Clamp(request.Page, 1, totalPages);
+            var pageInfo = new PageInfo(
+                pageRequestData.PageNumber,
+                pageRequestData.PageSize,
+                totalCount);
 
             var rows = await query
                 .OrderBy(x => x.DisplayName)
                 .ThenBy(x => x.Id)
-                .Skip((pageNumber - 1) * pageSize)
-                .Take(pageSize)
+                .Skip((pageInfo.PageNumber - 1) * pageInfo.PageSize)
+                .Take(pageInfo.PageSize)
                 .Select(AdminUserDataBuilder.UserProjection())
                 .ToListAsync();
 
@@ -103,7 +106,7 @@ namespace PlayOn.Services
                 .Select(x => AdminUserDataBuilder.UserToResponseModel(x, administratorIds.Contains(x.Id)))
                 .ToList();
 
-            var page = new PageResult<AdminUserResponseModel>(items, pageNumber, pageSize, totalCount);
+            var page = new PageResult<AdminUserResponseModel>(items, pageInfo);
 
             return ServiceResponse<PageResult<AdminUserResponseModel>>.Success(page);
         }
@@ -131,7 +134,7 @@ namespace PlayOn.Services
 
             if (!request.IsActive && request.UserId == request.ActorId)
             {
-                return ServiceResponse<Guid>.Conflict("You cannot deactivate your own account.");
+                return ServiceResponse<Guid>.Conflict(AdminUserMessages.CannotDeactivateSelf);
             }
 
             var user = await userRepository
@@ -184,7 +187,7 @@ namespace PlayOn.Services
 
             if (!request.IsAdministrator && request.UserId == request.ActorId)
             {
-                return ServiceResponse<Guid>.Conflict("You cannot remove your own administrator rights.");
+                return ServiceResponse<Guid>.Conflict(AdminUserMessages.CannotRemoveOwnAdminRights);
             }
 
             var user = await userManager.FindByIdAsync(request.UserId.ToString());
@@ -207,7 +210,7 @@ namespace PlayOn.Services
 
             if (!result.Succeeded)
             {
-                var message = string.Join(" ", result.Errors.Select(x => x.Description));
+                var message = string.Join(TextSeparators.Space, result.Errors.Select(x => x.Description));
 
                 return ServiceResponse<Guid>.Conflict(message);
             }

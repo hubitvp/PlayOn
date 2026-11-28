@@ -1,5 +1,6 @@
 ﻿using PlayOn.Common.ApplicationConstants;
 using PlayOn.Data.Models;
+using PlayOn.Services.Constants;
 using PlayOn.Services.Data.Attendance;
 using PlayOn.Services.Data.Attendance.ResponseModels;
 using System.Linq.Expressions;
@@ -91,6 +92,6 @@ public static class AttendanceDataBuilder
             return null;
         }
 
-        return (int)Math.Round(attended * 100.0 / total);
+        return (int)Math.Round(attended * Percentages.Full / total);
     }
 }

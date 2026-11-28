@@ -2,6 +2,7 @@
 using PlayOn.Common.Enums;
 using PlayOn.Data.Models;
 using PlayOn.Data.RepositoryContract;
+using PlayOn.Services.Constants;
 using PlayOn.Services.Contracts;
 using PlayOn.Services.Data;
 using PlayOn.Services.Data.Players;
@@ -91,7 +92,7 @@ namespace PlayOn.Services
                 .ToListAsync();
 
             var recentRatings = await visibleRatings
-                .Where(x => x.Comment != null && x.Comment != "")
+                .Where(x => x.Comment != null && x.Comment != string.Empty)
                 .OrderBy(x => x.MatchId)
                 .ThenBy(x => x.RaterId)
                 .ThenBy(x => x.RatedUserId)
@@ -265,25 +266,25 @@ namespace PlayOn.Services
             for (var i = 0; i < skills.Count; i++)
             {
                 var skill = skills[i];
-                var member = $"Skills[{i}].SkillLevel";
+                var member = string.Format(FormMembers.SkillLevelFormat, i);
 
                 if (!validSportIds.Contains(skill.SportId))
                 {
                     errors.Add(new ValidationResult(
-                        "Select a valid sport.",
+                        ValidationMessages.InvalidSport,
                         new[] { member }));
                 }
                 else if (!seenSportIds.Add(skill.SportId))
                 {
                     errors.Add(new ValidationResult(
-                        "Duplicate sport selection is not allowed.",
+                        PlayerMessages.DuplicateSport,
                         new[] { member }));
                 }
                 else if (skill.SkillLevel.HasValue
                     && !Enum.IsDefined(skill.SkillLevel.Value))
                 {
                     errors.Add(new ValidationResult(
-                        "Select a valid skill level.",
+                        ValidationMessages.InvalidSkillLevel,
                         new[] { member }));
                 }
             }

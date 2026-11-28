@@ -1,5 +1,4 @@
 ﻿using PlayOn.Common.Enums;
-using PlayOn.Common.Helpers;
 
 namespace PlayOn.Services.Data.Notifications.ResponseModels
 {

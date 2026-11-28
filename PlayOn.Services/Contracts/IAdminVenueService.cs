@@ -1,5 +1,4 @@
-﻿using PlayOn.Common.Helpers;
-using PlayOn.Services.Data;
+﻿using PlayOn.Services.Data;
 using PlayOn.Services.Data.AdminVenues.RequestData;
 using PlayOn.Services.Data.AdminVenues.ResponseModels;
 
@@ -16,7 +15,9 @@ namespace PlayOn.Services.Contracts
         /// <param name="request">The search, status filter and paging options.</param>
         /// <returns>A page of venues, or a failure response when the request is invalid.</returns>
         Task<ServiceResponse<PageResult<AdminVenueResponseModel>>>
-            GetVenuesAsync(AdminVenueQueryRequestData request);
+            GetVenuesAsync(
+                AdminVenueQueryRequestData inputRequestData,
+                PageRequestData pageRequestData);
 
         /// <summary>
         /// Gets the data needed to edit a venue slot.

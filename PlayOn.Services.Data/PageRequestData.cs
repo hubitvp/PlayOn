@@ -10,7 +10,7 @@ namespace PlayOn.Services.Data
         /// <summary>
         /// Number of the requested page.
         /// </summary>
-        public int Page { get; set; } = FirstPage;
+        public int PageNumber { get; set; } = FirstPage;
         /// <summary>
         /// Number of items per page.
         /// </summary>

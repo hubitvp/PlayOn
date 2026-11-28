@@ -1,8 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PlayOn.Common.Enums;
-using PlayOn.Common.Helpers;
 using PlayOn.Data.Models;
 using PlayOn.Data.RepositoryContract;
+using PlayOn.Services.Constants;
 using PlayOn.Services.Contracts;
 using PlayOn.Services.Data;
 using PlayOn.Services.Data.AdminVenues.RequestData;
@@ -38,26 +38,28 @@ namespace PlayOn.Services
         /// <param name="request">The search, status filter and paging options.</param>
         /// <returns>A page of venues, or a failure response when the request or status filter is invalid.</returns>
         public async Task<ServiceResponse<PageResult<AdminVenueResponseModel>>>
-            GetVenuesAsync(AdminVenueQueryRequestData request)
+            GetVenuesAsync(
+                AdminVenueQueryRequestData inputRequestData,
+                PageRequestData pageRequestData)
         {
-            ArgumentNullException.ThrowIfNull(request);
+            ArgumentNullException.ThrowIfNull(inputRequestData);
 
-            var errors = ServiceRequestDataValidator.Validate(request);
+            var errors = ServiceRequestDataValidator.Validate(inputRequestData);
             if (errors.Any())
             {
                 return ServiceResponse<PageResult<AdminVenueResponseModel>>.Failure(errors);
             }
 
-            if (!Enum.IsDefined(request.Status))
+            if (!Enum.IsDefined(inputRequestData.Status))
             {
                 return ServiceResponse<PageResult<AdminVenueResponseModel>>.Failure(
-                    "Select a valid status filter.",
-                    nameof(request.Status));
+                    ValidationMessages.InvalidStatusFilter,
+                    nameof(inputRequestData.Status));
             }
 
             var query = venueRepository.Query();
 
-            var term = request.Search?.Trim();
+            var term = inputRequestData.Search?.Trim();
             if (!string.IsNullOrWhiteSpace(term))
             {
                 query = query.Where(x =>
@@ -66,7 +68,7 @@ namespace PlayOn.Services
                     || x.Address.Contains(term));
             }
 
-            query = request.Status switch
+            query = inputRequestData.Status switch
             {
                 VenueStatusFilter.Free => query.Where(x => !x.IsDeleted && x.Event == null),
                 VenueStatusFilter.Booked => query.Where(x => !x.IsDeleted && x.Event != null),
@@ -76,17 +78,18 @@ namespace PlayOn.Services
 
             var totalCount = await query.CountAsync();
 
-            var pageSize = Math.Clamp(request.PageSize, 1, 50);
-            var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));
-            var pageNumber = Math.Clamp(request.Page, 1, totalPages);
+            var pageInfo = new PageInfo(
+                pageRequestData.PageNumber,
+                pageRequestData.PageSize,
+                totalCount);
 
             var rows = await query
                 .OrderBy(x => x.Date)
                 .ThenBy(x => x.StartsAt)
                 .ThenBy(x => x.Name)
                 .ThenBy(x => x.Id)
-                .Skip((pageNumber - 1) * pageSize)
-                .Take(pageSize)
+                .Skip((pageInfo.PageNumber - 1) * pageInfo.PageSize)
+                .Take(pageInfo.PageSize)
                 .Select(AdminVenueDataBuilder.VenueProjection())
                 .ToListAsync();
 
@@ -94,7 +97,7 @@ namespace PlayOn.Services
                 .Select(AdminVenueDataBuilder.VenueToResponseModel)
                 .ToList();
 
-            var page = new PageResult<AdminVenueResponseModel>(items, pageNumber, pageSize, totalCount);
+            var page = new PageResult<AdminVenueResponseModel>(items, pageInfo);
 
             return ServiceResponse<PageResult<AdminVenueResponseModel>>.Success(page);
         }
@@ -147,14 +150,14 @@ namespace PlayOn.Services
             if (request.Date < Today())
             {
                 return ServiceResponse<Guid>.Failure(
-                    "The date cannot be in the past.",
+                    ValidationMessages.DateInPast,
                     nameof(request.Date));
             }
 
             if (await SlotExistsAsync(request, excludedVenueId: null))
             {
                 return ServiceResponse<Guid>.Failure(
-                    "This slot already exists for this venue.",
+                    AdminVenueMessages.SlotExists,
                     nameof(request.StartsAt));
             }
 
@@ -198,7 +201,7 @@ namespace PlayOn.Services
 
             if (venue.IsDeleted)
             {
-                return ServiceResponse<Guid>.Conflict("Restore the slot before editing it.");
+                return ServiceResponse<Guid>.Conflict(AdminVenueMessages.RestoreBeforeEditing);
             }
 
             var dateChanged = venue.Date != request.Date;
@@ -207,20 +210,20 @@ namespace PlayOn.Services
             if (dateChanged && request.Date < Today())
             {
                 return ServiceResponse<Guid>.Failure(
-                    "The date cannot be in the past.",
+                    ValidationMessages.DateInPast,
                     nameof(request.Date));
             }
 
             if ((dateChanged || startChanged) && await IsBookedAsync(venue.Id))
             {
                 return ServiceResponse<Guid>.Conflict(
-                    "A match is booked on this slot, so its date and start time cannot be changed.");
+                    AdminVenueMessages.BookedCannotChange);
             }
 
             if (await SlotExistsAsync(request, request.VenueId))
             {
                 return ServiceResponse<Guid>.Failure(
-                    "This slot already exists for this venue.",
+                    AdminVenueMessages.SlotExists,
                     nameof(request.StartsAt));
             }
 
@@ -261,7 +264,7 @@ namespace PlayOn.Services
             if (await IsBookedAsync(venueId))
             {
                 return ServiceResponse<Guid>.Conflict(
-                    "A match is booked on this slot, so it cannot be deleted.");
+                    AdminVenueMessages.BookedCannotDelete);
             }
 
             venue.IsDeleted = true;

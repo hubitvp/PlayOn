@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using PlayOn.Common.Helpers;
 using PlayOn.Data.Models;
 using PlayOn.Data.RepositoryContract;
+using PlayOn.Services.Constants;
 using PlayOn.Services.Contracts;
 using PlayOn.Services.Data;
 using PlayOn.Services.Data.AdminSports.RequestData;
@@ -32,11 +32,13 @@ namespace PlayOn.Services
         /// <param name="request">The search and paging options.</param>
         /// <returns>A page of sports, or a failure response when the request is invalid.</returns>
         public async Task<ServiceResponse<PageResult<AdminSportResponseModel>>>
-            GetSportsAsync(AdminSportQueryRequestData request)
+            GetSportsAsync(
+                AdminSportQueryRequestData inputRequestData,
+                PageRequestData pageRequestData)
         {
-            ArgumentNullException.ThrowIfNull(request);
+            ArgumentNullException.ThrowIfNull(inputRequestData);
 
-            var errors = ServiceRequestDataValidator.Validate(request);
+            var errors = ServiceRequestDataValidator.Validate(inputRequestData);
             if (errors.Any())
             {
                 return ServiceResponse<PageResult<AdminSportResponseModel>>.Failure(errors);
@@ -44,7 +46,7 @@ namespace PlayOn.Services
 
             var query = sportRepository.Query();
 
-            var term = request.Search?.Trim();
+            var term = inputRequestData.Search?.Trim();
             if (!string.IsNullOrWhiteSpace(term))
             {
                 query = query.Where(x => x.Name.Contains(term));
@@ -52,15 +54,16 @@ namespace PlayOn.Services
 
             var totalCount = await query.CountAsync();
 
-            var pageSize = Math.Clamp(request.PageSize, 1, 50);
-            var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));
-            var pageNumber = Math.Clamp(request.Page, 1, totalPages);
+            var pageInfo = new PageInfo(
+                pageRequestData.PageNumber,
+                pageRequestData.PageSize,
+                totalCount);
 
             var rows = await query
                 .OrderBy(x => x.Name)
                 .ThenBy(x => x.Id)
-                .Skip((pageNumber - 1) * pageSize)
-                .Take(pageSize)
+                .Skip((pageInfo.PageNumber - 1) * pageInfo.PageSize)
+                .Take(pageInfo.PageSize)
                 .Select(AdminSportDataBuilder.SportProjection())
                 .ToListAsync();
 
@@ -68,7 +71,7 @@ namespace PlayOn.Services
                 .Select(AdminSportDataBuilder.SportToResponseModel)
                 .ToList();
 
-            var page = new PageResult<AdminSportResponseModel>(items, pageNumber, pageSize, totalCount);
+            var page = new PageResult<AdminSportResponseModel>(items, pageInfo);
 
             return ServiceResponse<PageResult<AdminSportResponseModel>>.Success(page);
         }
@@ -125,7 +128,7 @@ namespace PlayOn.Services
             if (exists)
             {
                 return ServiceResponse<Guid>.Failure(
-                    "A sport with this name already exists.",
+                    AdminSportMessages.DuplicateName,
                     nameof(request.Name));
             }
 
@@ -176,7 +179,7 @@ namespace PlayOn.Services
             if (duplicate)
             {
                 return ServiceResponse<Guid>.Failure(
-                    "A sport with this name already exists.",
+                    AdminSportMessages.DuplicateName,
                     nameof(request.Name));
             }
 
@@ -217,7 +220,7 @@ namespace PlayOn.Services
             if (isUsed)
             {
                 return ServiceResponse<Guid>.Conflict(
-                    "This sport is used by courts, matches or player preferences and cannot be deleted.");
+                    AdminSportMessages.InUse);
             }
 
             sportRepository.Remove(sport);

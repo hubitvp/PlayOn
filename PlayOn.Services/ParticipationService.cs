@@ -1,9 +1,9 @@
 ﻿using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using PlayOn.Common.Enums;
-using PlayOn.Common.Helpers;
 using PlayOn.Data.Models;
 using PlayOn.Data.RepositoryContract;
+using PlayOn.Services.Constants;
 using PlayOn.Services.Contracts;
 using PlayOn.Services.Data;
 using PlayOn.Services.Data.Participation;
@@ -13,6 +13,8 @@ using PlayOn.Services.DataBuilders;
 using System.ComponentModel.DataAnnotations;
 using System.Data;
 using static PlayOn.Common.ApplicationConstants.ParticipationRules;
+using static PlayOn.Services.Constants.RetryPolicy;
+using static PlayOn.Services.Constants.ParticipationMessages;
 
 namespace PlayOn.Services
 {
@@ -22,29 +24,6 @@ namespace PlayOn.Services
     /// </summary>
     public class ParticipationService : IParticipationService
     {
-        /// <summary>
-        /// The maximum number of retries after a concurrency or transient transaction conflict.
-        /// </summary>
-        private const int MaxConcurrencyRetries = 5;
-
-        /// <summary>
-        /// Error message returned when the match is cancelled, finished or already started.
-        /// </summary>
-        private const string MatchClosedMessage =
-            "This match is cancelled, finished or already started.";
-
-        /// <summary>
-        /// Error message returned when retries are exhausted because the match keeps changing.
-        /// </summary>
-        private const string ConcurrencyMessage =
-            "The match changed while you were doing this. Please try again.";
-
-        /// <summary>
-        /// Error message returned when the user already has an active participation in the match.
-        /// </summary>
-        private const string DuplicateJoinMessage =
-            "You are already part of this match.";
-
         private readonly IRepository<Match> matchRepository;
         private readonly IRepository<MatchParticipant> participantRepository;
         private readonly IRepository<SportPreference> preferenceRepository;
@@ -124,7 +103,7 @@ namespace PlayOn.Services
                                 var message = participant.Status == ParticipantStatus.Joined
                                     || participant.Status == ParticipantStatus.Waitlisted
                                         ? DuplicateJoinMessage
-                                        : "You cannot join this match again.";
+                                        : ParticipationMessages.CannotJoinAgain;
 
                                 return ServiceResponse<JoinMatchResponseModel>
                                     .Conflict(message);
@@ -278,7 +257,7 @@ namespace PlayOn.Services
                             if (info.OrganiserId == request.UserId)
                             {
                                 return ServiceResponse<LeaveMatchResponseModel>
-                                    .Conflict("The organiser cannot leave the match. Cancel it instead.");
+                                    .Conflict(ParticipationMessages.OrganiserCannotLeave);
                             }
 
                             var nowLocal = timeProvider.GetLocalNow().LocalDateTime;
@@ -298,7 +277,7 @@ namespace PlayOn.Services
                             if (participant == null)
                             {
                                 return ServiceResponse<LeaveMatchResponseModel>
-                                    .Conflict("You are not part of this match.");
+                                    .Conflict(ParticipationMessages.NotParticipant);
                             }
 
                             var wasJoined = participant.Status == ParticipantStatus.Joined;
@@ -324,8 +303,11 @@ namespace PlayOn.Services
                                 notifications.Add(NotificationDataBuilder.NotificationToEntity(
                                     request.UserId,
                                     NotificationType.StrikeAdded,
-                                    $"You left \"{info.Title}\" less than {LateCancelHours} hours before it started. "
-                                        + $"This counts as a strike for {StrikeWindowDays} days.",
+                                    string.Format(
+                                        ParticipationMessages.LateLeaveStrikeFormat,
+                                        info.Title,
+                                        LateCancelHours,
+                                        StrikeWindowDays),
                                     info.Id,
                                     nowLocal));
                             }
@@ -550,9 +532,11 @@ namespace PlayOn.Services
         {
             var totalCount = await query.CountAsync();
 
-            var pageSize = Math.Clamp(pageRequestData.PageSize, 1, 50);
-            var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));
-            var pageNumber = Math.Clamp(pageRequestData.Page, 1, totalPages);
+
+            var pageInfo = new PageInfo(
+                pageRequestData.PageNumber,
+                pageRequestData.PageSize,
+                totalCount);
 
             var orderedQuery = tab is MyMatchesTab.Upcoming or MyMatchesTab.Waitlist
                 ? query
@@ -565,16 +549,12 @@ namespace PlayOn.Services
             var items = await orderedQuery
                 .ThenBy(x => x.MatchId)
                 .ThenBy(x => x.UserId)
-                .Skip((pageNumber - 1) * pageSize)
-                .Take(pageSize)
+                .Skip((pageInfo.PageNumber - 1) * pageInfo.PageSize)
+                .Take(pageInfo.PageSize)
                 .Select(ParticipationDataBuilder.MyMatchProjection())
                 .ToListAsync();
 
-            return new PageResult<MyMatchResponseModel>(
-                items,
-                pageNumber,
-                pageSize,
-                totalCount);
+            return new PageResult<MyMatchResponseModel>(items, pageInfo);
         }
 
         /// <summary>
@@ -592,7 +572,9 @@ namespace PlayOn.Services
         /// <param name="attempt">The zero-based retry attempt number.</param>
         private static async Task DelayRetryAsync(int attempt)
         {
-            var jitterMs = Random.Shared.Next(10, 35) * (attempt + 1);
+            var jitterMs = Random.Shared.Next(
+                RetryPolicy.JitterMinMilliseconds,
+                RetryPolicy.JitterMaxMillisecondsExclusive) * (attempt + 1);
             await Task.Delay(jitterMs);
         }
 
@@ -626,7 +608,10 @@ namespace PlayOn.Services
         /// <returns><c>true</c> for a unique constraint violation; otherwise <c>false</c>.</returns>
         private static bool IsUniqueConstraintViolation(DbUpdateException exception)
         {
-            return HasSqlErrorNumber(exception, 2601, 2627);
+            return HasSqlErrorNumber(
+                exception,
+                SqlServerErrorNumbers.UniqueIndexViolation,
+                SqlServerErrorNumbers.UniqueConstraintViolation);
         }
 
         /// <summary>
@@ -636,7 +621,10 @@ namespace PlayOn.Services
         /// <returns><c>true</c> for a transient transaction conflict; otherwise <c>false</c>.</returns>
         private static bool IsTransientTransactionConflict(Exception exception)
         {
-            return HasSqlErrorNumber(exception, 1205, 1222);
+            return HasSqlErrorNumber(
+                exception,
+                SqlServerErrorNumbers.Deadlock,
+                SqlServerErrorNumbers.LockTimeout);
         }
 
         /// <summary>
@@ -738,7 +726,7 @@ namespace PlayOn.Services
                 .Select(userId => NotificationDataBuilder.NotificationToEntity(
                     userId,
                     NotificationType.MatchConfirmed,
-                    $"\"{info.Title}\" is confirmed: enough players have joined.",
+                    string.Format(ParticipationMessages.MatchConfirmedFormat, info.Title),
                     info.Id,
                     nowLocal))
                 .ToList();
@@ -780,7 +768,7 @@ namespace PlayOn.Services
                 return NotificationDataBuilder.NotificationToEntity(
                     candidate.UserId,
                     NotificationType.Promoted,
-                    $"A spot opened up in \"{info.Title}\" and you are now playing.",
+                    string.Format(ParticipationMessages.PromotedFormat, info.Title),
                     info.Id,
                     nowLocal);
             }
@@ -805,19 +793,19 @@ namespace PlayOn.Services
             if (await IsBlockedByStrikesAsync(userId, nowLocal, cancellationToken))
             {
                 return new ValidationResult(
-                    "You have too many late cancellations or no-shows, so you cannot join matches for now.");
+                    ParticipationMessages.BlockedByStrikes);
             }
 
             if (!await IsSkillInRangeAsync(userId, info, cancellationToken))
             {
                 return new ValidationResult(
-                    "Your skill level for this sport is outside the range of this match. You can change it in your profile.");
+                    ParticipationMessages.SkillOutOfRange);
             }
 
             if (await HasOverlappingBookingAsync(userId, info, cancellationToken))
             {
                 return new ValidationResult(
-                    "You are already in another match at the same time.");
+                    ParticipationMessages.OverlappingBooking);
             }
 
             return null;
@@ -903,12 +891,12 @@ namespace PlayOn.Services
                 })
                 .ToListAsync(cancellationToken);
 
-            var start = info.StartsAt.Hour * 60 + info.StartsAt.Minute;
+            var start = info.StartsAt.Hour * TimeUnits.MinutesPerHour + info.StartsAt.Minute;
             var end = start + info.DurationMinutes;
 
             return bookings.Any(booking =>
             {
-                var otherStart = booking.StartsAt.Hour * 60 + booking.StartsAt.Minute;
+                var otherStart = booking.StartsAt.Hour * TimeUnits.MinutesPerHour + booking.StartsAt.Minute;
                 var otherEnd = otherStart + booking.DurationMinutes;
 
                 return start < otherEnd && otherStart < end;

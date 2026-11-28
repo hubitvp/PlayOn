@@ -1,6 +1,4 @@
-﻿using PlayOn.Common.Helpers;
-
-namespace PlayOn.Services.Data.Match.ResponseModels
+﻿namespace PlayOn.Services.Data.Match.ResponseModels
 {
 
     /// <summary>

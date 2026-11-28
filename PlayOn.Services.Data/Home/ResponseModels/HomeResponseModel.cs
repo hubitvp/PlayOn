@@ -1,6 +1,4 @@
-﻿using PlayOn.Common.Helpers;
-
-namespace PlayOn.Services.Data.Home.ResponseModels
+﻿namespace PlayOn.Services.Data.Home.ResponseModels
 {
     /// <summary>
     /// Response model of the home page: a page of match cards and the available sport filter options.

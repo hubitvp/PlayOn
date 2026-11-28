@@ -1,5 +1,4 @@
-﻿using PlayOn.Common.Helpers;
-using PlayOn.Services.Data;
+﻿using PlayOn.Services.Data;
 using PlayOn.Services.Data.AdminSports.RequestData;
 using PlayOn.Services.Data.AdminSports.ResponseModels;
 
@@ -16,7 +15,9 @@ namespace PlayOn.Services.Contracts
         /// <param name="request">The search and paging options.</param>
         /// <returns>A page of sports, or a failure response when the request is invalid.</returns>
         Task<ServiceResponse<PageResult<AdminSportResponseModel>>>
-            GetSportsAsync(AdminSportQueryRequestData request);
+            GetSportsAsync(
+                AdminSportQueryRequestData inputRequestData,
+                PageRequestData pageRequestData);
 
         /// <summary>
         /// Gets the data needed to edit a sport.

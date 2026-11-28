@@ -1,6 +1,6 @@
 ﻿using PlayOn.Common.Enums;
-using PlayOn.Common.Helpers;
 using PlayOn.Data.Models;
+using PlayOn.Services.Data;
 using PlayOn.Services.Data.Match;
 using PlayOn.Services.Data.Match.RequestData;
 using PlayOn.Services.Data.Match.ResponseModels;

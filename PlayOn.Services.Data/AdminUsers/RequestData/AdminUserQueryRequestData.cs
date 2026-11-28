@@ -1,7 +1,6 @@
 ﻿using PlayOn.Common.ApplicationConstants;
 using PlayOn.Common.Enums;
 using System.ComponentModel.DataAnnotations;
-using static PlayOn.Common.ApplicationConstants.PaginationConstants;
 
 namespace PlayOn.Services.Data.AdminUsers.RequestData
 {
@@ -22,14 +21,5 @@ namespace PlayOn.Services.Data.AdminUsers.RequestData
         [EnumDataType(typeof(UserStatusFilter))]
         public UserStatusFilter Status { get; set; } = UserStatusFilter.All;
 
-        /// <summary>
-        /// Number of the requested page.
-        /// </summary>
-        public int Page { get; set; } = FirstPage;
-
-        /// <summary>
-        /// Number of items per page.
-        /// </summary>
-        public int PageSize { get; set; } = AdminPageSize;
     }
 }

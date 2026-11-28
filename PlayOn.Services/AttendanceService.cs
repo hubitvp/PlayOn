@@ -2,6 +2,7 @@
 using PlayOn.Common.Enums;
 using PlayOn.Data.Models;
 using PlayOn.Data.RepositoryContract;
+using PlayOn.Services.Constants;
 using PlayOn.Services.Contracts;
 using PlayOn.Services.Data;
 using PlayOn.Services.Data.Attendance;
@@ -126,7 +127,7 @@ namespace PlayOn.Services
             if (participants.Any(x => !entries.ContainsKey(x.UserId)))
             {
                 return ServiceResponse<Guid>
-                    .Failure("Mark attendance for every player.", "Players");
+                    .Failure(AttendanceMessages.MarkEveryPlayer, FormMembers.Players);
             }
 
             var localDateTime = timeProvider.GetLocalNow().LocalDateTime;
@@ -155,7 +156,7 @@ namespace PlayOn.Services
             if (!await TrySaveChangesAsync())
             {
                 return ServiceResponse<Guid>.Conflict(
-                    "The match changed while you were saving. Please open the page again.");
+                    AttendanceMessages.ConcurrentChange);
             }
 
             return ServiceResponse<Guid>.Success(request.MatchId);
@@ -191,7 +192,7 @@ namespace PlayOn.Services
                     notifications.Add(NotificationDataBuilder.NotificationToEntity(
                         participant.UserId,
                         NotificationType.StrikeAdded,
-                        $"You were marked as a no-show for \"{info.Title}\". This counts as a strike.",
+                        string.Format(AttendanceMessages.NoShowNotificationFormat, info.Title),
                         info.Id,
                         nowUtc));
                 }
@@ -306,12 +307,12 @@ namespace PlayOn.Services
 
             if (info.Status == MatchStatus.Cancelled)
             {
-                return ServiceResponse<T>.Conflict("A cancelled match has no attendance.");
+                return ServiceResponse<T>.Conflict(AttendanceMessages.MatchCancelled);
             }
 
             if (info.Status == MatchStatus.Completed)
             {
-                return ServiceResponse<T>.Conflict("Attendance for this match was already recorded.");
+                return ServiceResponse<T>.Conflict(AttendanceMessages.AlreadyRecorded);
             }
 
             var end = info.Date
@@ -320,7 +321,7 @@ namespace PlayOn.Services
 
             if (end > timeProvider.GetLocalNow().DateTime)
             {
-                return ServiceResponse<T>.Conflict("Attendance can be marked after the match has ended.");
+                return ServiceResponse<T>.Conflict(AttendanceMessages.MatchNotEnded);
             }
 
             return null;
