@@ -1,7 +1,7 @@
-@model PaginationViewModel
+@model PageDataModel
 @{
-    var totalPages = Model?.TotalPages ?? 0;
-    var currentPage = Model?.Page ?? 1;
+    var totalPages = Model.TotalPages;
+    var currentPage = Model.PageNumber;
 
     var numbers = new List<int?>();
     for (var n = 1; n <= totalPages; n++)
@@ -18,7 +18,7 @@
     var hasPrevious = currentPage > 1;
     var hasNext = currentPage < totalPages;
 }
-@if (totalPages > 1 && Model?.PageUrl != null)
+@if (totalPages > 1 && Model.PageUrl != null)
 {
     <nav aria-label="Pages">
         <ul class="pagination justify-content-center mb-0">

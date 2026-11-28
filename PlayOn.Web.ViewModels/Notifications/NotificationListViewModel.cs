@@ -1,5 +1,4 @@
-﻿using PlayOn.Common.Helpers;
-
+﻿
 namespace PlayOn.Web.ViewModels.Notifications
 {
     /// <summary>
@@ -10,7 +9,7 @@ namespace PlayOn.Web.ViewModels.Notifications
         /// <summary>
         /// Page of notifications.
         /// </summary>
-        public required PageResult<NotificationViewModel> Page { get; init; }
+        public required PageResultViewModel<NotificationViewModel> Page { get; init; }
 
         /// <summary>
         /// Number of unread notifications of the user.

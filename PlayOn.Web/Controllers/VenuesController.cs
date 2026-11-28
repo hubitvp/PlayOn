@@ -28,21 +28,21 @@ namespace PlayOn.Web.Controllers
         [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult>
-            Index([FromQuery] PageInputModel page)
+            Index([FromQuery] PageInputModel pageInputModel)
         {
             if (!ModelState.IsValid)
             {
-                return await ReturnInvalidIndexViewAsync(page);
+                return await ReturnInvalidIndexViewAsync(pageInputModel);
             }
 
-            var requestData = venueDataBuilder.PageInputToPageRequestData(page);
+            var requestData = venueDataBuilder.PageInputToPageRequestData(pageInputModel);
 
             var response = await venueService.GetSinglePageAsync(requestData);
 
             if (response.Status == ServiceStatus.InvalidInput)
             {
                 AddServiceErrors(response.Errors);
-                return await ReturnInvalidIndexViewAsync(page);
+                return await ReturnInvalidIndexViewAsync(pageInputModel);
             }
 
             if (response.Status != ServiceStatus.Success)
@@ -52,14 +52,14 @@ namespace PlayOn.Web.Controllers
             }
 
             var viewModel = venueDataBuilder
-                .VenueListToViewModel(response.ResponseData, requestData.Page);
+                .VenueListToViewModel(response.ResponseData, requestData.PageNumber);
 
             return View(viewModel);
         }
 
-        private async Task<IActionResult> ReturnInvalidIndexViewAsync(PageInputModel page)
+        private async Task<IActionResult> ReturnInvalidIndexViewAsync(PageInputModel pageInputModel)
         {
-            var requestData = venueDataBuilder.PageInputToPageRequestData(page);
+            var requestData = venueDataBuilder.PageInputToPageRequestData(pageInputModel);
 
             var response = await venueService.GetSinglePageAsync(requestData);
 
@@ -70,7 +70,7 @@ namespace PlayOn.Web.Controllers
             }
 
             var viewModel = venueDataBuilder
-                .VenueListToViewModel(response.ResponseData, requestData.Page);
+                .VenueListToViewModel(response.ResponseData, requestData.PageNumber);
 
             return View(nameof(Index), viewModel);
         }

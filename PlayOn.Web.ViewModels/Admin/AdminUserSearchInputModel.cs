@@ -22,10 +22,5 @@ namespace PlayOn.Web.ViewModels.Admin
         [EnumDataType(typeof(UserStatusFilter))]
         public UserStatusFilter Status { get; set; } = UserStatusFilter.All;
 
-        /// <summary>
-        /// Number of the requested page, starting from 1.
-        /// </summary>
-        [Range(1, int.MaxValue)]
-        public int Page { get; set; } = 1;
     }
 }

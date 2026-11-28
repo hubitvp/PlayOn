@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Mvc.Rendering;
 using PlayOn.Common.ApplicationConstants;
 using PlayOn.Common.Enums;
-using PlayOn.Common.Helpers;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 
@@ -84,7 +83,7 @@ namespace PlayOn.Web.ViewModels.Match
         /// <summary>
         /// Page of match cards found.
         /// </summary>
-        public PageResult<MatchCardViewModel>? Page { get; set; }
+        public PageResultViewModel<MatchCardViewModel> Page { get; set; } = null!;
 
 
         /// <summary>

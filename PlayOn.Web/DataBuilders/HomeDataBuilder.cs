@@ -84,28 +84,20 @@ namespace PlayOn.Web.DataBuilders
 
 
 
+
+
+
         public HomeViewModel
             HomeToViewModel(
                 HomeViewModel model,
                 HomeResponseModel source)
         {
-            PageResult<HomeMatchCardViewModel>? page = null;
-
-            if (source.Page != null)
-            {
-                page = new PageResult<HomeMatchCardViewModel>
-                (
-                    pageItems: source.Page.PageItems.Select(HomeMatchCardToViewModel).ToImmutableList(),
-                    pageMark: source.Page.PageMark,
-                    pageSize: source.Page.PageSize,
-                    totalItemsCount: source.Page.TotalItemsCount
-                );
-            }
+            var targetPage = PageResultToViewModel(source.Page, HomeMatchCardToViewModel);
 
             model.SportOptions = source.SportOptions
                     .Select(x => HomeSportOptionsToSelectListItem(x, model.SportId))
                     .ToImmutableList();
-            model.Page = page;
+            model.Page = targetPage;
 
             return model;
         }

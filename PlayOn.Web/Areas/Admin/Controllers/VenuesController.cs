@@ -2,6 +2,7 @@
 using PlayOn.Services.Contracts;
 using PlayOn.Services.Data;
 using PlayOn.Web.DataBuilders;
+using PlayOn.Web.ViewModels;
 using PlayOn.Web.ViewModels.Admin;
 
 namespace PlayOn.Web.Areas.Admin.Controllers
@@ -20,10 +21,11 @@ namespace PlayOn.Web.Areas.Admin.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index([FromQuery] AdminVenueSearchInputModel input)
+        public async Task<IActionResult>
+            Index(
+                [FromQuery] AdminVenueSearchInputModel input,
+                [FromQuery] PageInputModel pageInputModel)
         {
-            input.Page = Math.Max(1, input.Page);
-
             if (!ModelState.IsValid)
             {
                 return await ReturnInvalidIndexViewAsync(input);
@@ -31,7 +33,9 @@ namespace PlayOn.Web.Areas.Admin.Controllers
 
             var requestData = venueDataBuilder.VenueQueryToRequestData(input);
 
-            var response = await venueService.GetVenuesAsync(requestData);
+            var pageRequestData = venueDataBuilder.PageInputToPageRequestData(pageInputModel);
+
+            var response = await venueService.GetVenuesAsync(requestData, pageRequestData);
 
             if (response.Status == ServiceStatus.InvalidInput)
             {
@@ -172,12 +176,13 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             return HandleToggle(response, "The venue slot was restored.");
         }
 
-        private async Task<IActionResult> ReturnInvalidIndexViewAsync(AdminVenueSearchInputModel input)
+        private async Task<IActionResult>
+            ReturnInvalidIndexViewAsync(
+                AdminVenueSearchInputModel input)
         {
-            var defaultInput = new AdminVenueSearchInputModel { Page = 1 };
-            var requestData = venueDataBuilder.VenueQueryToRequestData(defaultInput);
+            var requestData = venueDataBuilder.VenueQueryToRequestData(input);
 
-            var response = await venueService.GetVenuesAsync(requestData);
+            var response = await venueService.GetVenuesAsync(requestData, new PageRequestData());
 
             if (response.Status != ServiceStatus.Success)
             {
@@ -185,7 +190,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
                 return View("Error", errorViewModel);
             }
 
-            var viewModel = venueDataBuilder.VenueListToViewModel(response.ResponseData, defaultInput);
+            var viewModel = venueDataBuilder.VenueListToViewModel(response.ResponseData, input);
 
             return View(nameof(Index), viewModel);
         }

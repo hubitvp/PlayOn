@@ -5,6 +5,7 @@ using PlayOn.Common.Helpers;
 using PlayOn.Data.Models;
 using PlayOn.Services.Contracts;
 using PlayOn.Services.Data;
+using PlayOn.Services.Data.Match.ResponseModels;
 using PlayOn.Web.DataBuilders;
 using PlayOn.Web.ViewModels;
 using PlayOn.Web.ViewModels.Match;
@@ -35,7 +36,9 @@ namespace PlayOn.Web.Controllers
         [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult>
-            Index([FromQuery] MatchViewModel model, [FromQuery] PageInputModel page)
+            Index(
+                [FromQuery] MatchViewModel model,
+                [FromQuery] PageInputModel pageInputModel)
         {
             if (!ModelState.IsValid)
             {
@@ -47,7 +50,9 @@ namespace PlayOn.Web.Controllers
                     return View("Error", errorViewModel);
                 }
 
-                var invalidViewModel = matchDataBuilder.ToViewModel(model, null, optionsResponse.ResponseData);
+                var emptyPage = PageResult<MatchCardResponseModel>.EmptyPage();
+
+                var invalidViewModel = matchDataBuilder.ToViewModel(model, emptyPage, optionsResponse.ResponseData);
                 return View(invalidViewModel);
             }
 
@@ -55,7 +60,7 @@ namespace PlayOn.Web.Controllers
                 .MatchSearchToRequestData(model);
 
             var pageRequestData = matchDataBuilder
-                .PageInputToPageRequestData(page);
+                .PageInputToPageRequestData(pageInputModel);
 
             var serviceResponse = await matchService
                 .GetMainResponseModelAsync(searchRequestData, pageRequestData);

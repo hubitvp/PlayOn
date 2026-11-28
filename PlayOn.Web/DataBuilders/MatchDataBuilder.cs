@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc.Rendering;
 using PlayOn.Common.Helpers;
+using PlayOn.Services.Data;
 using PlayOn.Services.Data.Attendance.RequestData;
 using PlayOn.Services.Data.Attendance.ResponseModels;
 using PlayOn.Services.Data.Match.RequestData;
@@ -57,23 +58,12 @@ public class MatchDataBuilder : DataBuilder
     public MatchViewModel
         ToViewModel(
             MatchViewModel model,
-            PageResult<MatchCardResponseModel>? page,
+            PageResult<MatchCardResponseModel> servicePage,
             MatchOptionsResponseModel optionsResponseModel)
     {
-        PageResult<MatchCardViewModel>? pageViewModel = null;
 
-        if (page != null)
-        {
-            pageViewModel = new PageResult<MatchCardViewModel>
-            (
-                pageItems: page.PageItems
-                    .Select(MatchCardToViewModel)
-                    .ToList(),
-                pageMark: page.PageMark,
-                pageSize: page.PageSize,
-                totalItemsCount: page.TotalItemsCount
-            );
-        }
+        var targetPage = PageResultToViewModel(servicePage, MatchCardToViewModel);
+
 
         IReadOnlyList<SelectListItem> sportOptions = optionsResponseModel.SportOptions
             .Select(x => SportOptionToSelectListItem(x, model.SportId))
@@ -91,7 +81,7 @@ public class MatchDataBuilder : DataBuilder
         model.SportOptions = sportOptions;
         model.CourtOptions = courtOptions;
         model.VenueOptions = venueOptions;
-        model.Page = pageViewModel;
+        model.Page = targetPage;
 
         return model;
     }

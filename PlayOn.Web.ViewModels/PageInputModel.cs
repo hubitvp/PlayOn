@@ -10,6 +10,7 @@ namespace PlayOn.Web.ViewModels
     /// </summary>
     public class PageModelBinder : IModelBinder
     {
+
         /// <summary>
         /// Creates a <see cref="PageInputModel"/> from the <c>page</c> request value. A missing or invalid value leaves the default first page.
         /// </summary>

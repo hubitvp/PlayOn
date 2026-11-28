@@ -1,9 +1,7 @@
 ﻿using PlayOn.Common.Enums;
-using PlayOn.Common.Helpers;
 using PlayOn.Services.Data.Notifications.ResponseModels;
 using PlayOn.Web.DataBuilders.Formatting;
 using PlayOn.Web.ViewModels.Notifications;
-using System.Collections.Immutable;
 
 namespace PlayOn.Web.DataBuilders
 {
@@ -17,33 +15,16 @@ namespace PlayOn.Web.DataBuilders
             this.displayFormatter = displayFormatter;
         }
 
-        //public NotificationRequestData
-        //    NotificationListToRequestData(Guid userId)
-        //{
-        //    var result = new NotificationRequestData
-        //    {
-        //        UserId = userId,
-        //    };
-
-        //    return result;
-        //}
 
         public NotificationListViewModel
             NotificationListToViewModel(
                 NotificationResponseModel source)
         {
-            var pageViewModel = new PageResult<NotificationViewModel>
-            (
-                pageItems: source.Page.PageItems.Select(NotificationToViewModel).ToImmutableList(),
-                pageMark: source.Page.PageMark,
-                pageSize: source.Page.PageSize,
-                totalItemsCount: source.Page.TotalItemsCount
-            );
-
+            var targetPage = PageResultToViewModel(source.Page, NotificationToViewModel);
 
             var result = new NotificationListViewModel
             {
-                Page = pageViewModel,
+                Page = targetPage,
                 UnreadCount = source.UnreadCount,
             };
 
@@ -52,7 +33,8 @@ namespace PlayOn.Web.DataBuilders
 
 
         public NotificationViewModel
-            NotificationToViewModel(NotificationResponseModelData source)
+            NotificationToViewModel(
+                NotificationResponseModelData source)
         {
             var result = new NotificationViewModel
             {

@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using PlayOn.Common.Helpers;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 
@@ -32,7 +31,7 @@ namespace PlayOn.Web.ViewModels.Home
         /// <summary>
         /// Page of match cards found.
         /// </summary>
-        public PageResult<HomeMatchCardViewModel>? Page { get; set; }
+        public PageResultViewModel<HomeMatchCardViewModel> Page { get; set; } = null!;
         /// <summary>
         /// Sports available in the filter.
         /// </summary>

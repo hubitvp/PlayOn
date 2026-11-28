@@ -80,10 +80,10 @@
 }
 else
 {
-    var first = (Model.Page.PageMark - 1) * Model.Page.PageSize + 1;
+    var first = (Model.Page.PageInfo.PageNumber - 1) * Model.Page.PageInfo.PageSize + 1;
     var last = first + Model.Page.PageItems.Count - 1;
 
-    <p class="text-muted small">Showing @first&ndash;@last of @Model.Page.TotalItemsCount matches</p>
+    <p class="text-muted small">Showing @first&ndash;@last of @Model.Page.PageInfo.TotalItemsCount matches</p>
 
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
         @foreach (var match in Model.Page.PageItems)
@@ -92,10 +92,10 @@ else
         }
     </div>
 
-    var pagination = new PaginationViewModel
+    var pagination = new PageDataModel
     {
-        Page = Model.Page.PageMark,
-        TotalPages = Model.Page.TotalPages,
+        PageNumber = Model.Page.PageInfo.PageNumber,
+        TotalPages = Model.Page.PageInfo.TotalPages,
         PageUrl = pageNumber => Url.Action("Index", "Matches", new
         {
             page = pageNumber,
@@ -110,12 +110,12 @@ else
     };
 
     <div class="mt-4">
-        <partial name="_PaginationPartial" model="@pagination" />
+        <partial name="_PageDataPartial" model="@pagination" />
     </div>
 }
 
 @section Styles {
-    <link rel="stylesheet" href="~/lib/flatpickr/dist/flatpickr.min.css" />
+    <link rel="stylesheet" href="~/lib/flatpickr/dist/flatpickr.min.css" asp-append-version="true" />
 }
 
 @section Scripts {

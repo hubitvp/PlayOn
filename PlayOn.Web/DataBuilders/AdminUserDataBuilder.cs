@@ -1,22 +1,20 @@
-﻿using PlayOn.Common.Helpers;
+﻿using PlayOn.Services.Data;
 using PlayOn.Services.Data.AdminUsers.RequestData;
 using PlayOn.Services.Data.AdminUsers.ResponseModels;
 using PlayOn.Web.ViewModels.Admin;
-using static PlayOn.Common.ApplicationConstants.PaginationConstants;
 
 namespace PlayOn.Web.DataBuilders;
 
-public class AdminUserDataBuilder : DataBuilder
+public class AdminUserDataBuilder : AdminDataBuilder
 {
     public AdminUserQueryRequestData
-        UserQueryToRequestData(AdminUserSearchInputModel input)
+        UserQueryToRequestData(
+            AdminUserSearchInputModel input)
     {
         var result = new AdminUserQueryRequestData
         {
             Search = input.Search,
             Status = input.Status,
-            Page = input.Page,
-            PageSize = AdminPageSize
         };
 
         return result;
@@ -50,25 +48,26 @@ public class AdminUserDataBuilder : DataBuilder
 
     public AdminUserListViewModel
         UserListToViewModel(
-            PageResult<AdminUserResponseModel>? page,
+            PageResult<AdminUserResponseModel> servicePage,
             AdminUserSearchInputModel input,
             Guid currentUserId)
     {
+
+        var targetPage = PageResultToViewModel(servicePage, x =>
+        {
+            return UserToViewModel(x, currentUserId);
+        });
+
         var result = new AdminUserListViewModel
         {
-            Users = page?.PageItems
-                .Select(x => UserToViewModel(x, currentUserId))
-                .ToList() ?? [],
             Search = input.Search,
             Status = input.Status,
-            TotalCount = page?.TotalItemsCount ?? 0,
-            Page = page?.PageMark ?? input.Page,
-            PageSize = page?.PageSize ?? AdminPageSize,
-            TotalPages = page?.TotalPages ?? 0
+            Page = targetPage,
         };
 
         return result;
     }
+
 
     public AdminUserItemViewModel
         UserToViewModel(AdminUserResponseModel source, Guid currentUserId)

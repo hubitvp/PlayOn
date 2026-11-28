@@ -1,13 +1,12 @@
-﻿using PlayOn.Common.Helpers;
+﻿using PlayOn.Services.Data;
 using PlayOn.Services.Data.AdminVenues.RequestData;
 using PlayOn.Services.Data.AdminVenues.ResponseModels;
 using PlayOn.Web.DataBuilders.Formatting;
 using PlayOn.Web.ViewModels.Admin;
-using static PlayOn.Common.ApplicationConstants.PaginationConstants;
 
 namespace PlayOn.Web.DataBuilders;
 
-public class AdminVenueDataBuilder : DataBuilder
+public class AdminVenueDataBuilder : AdminDataBuilder
 {
     private readonly IDisplayFormatter displayFormatter;
     private readonly TimeProvider timeProvider;
@@ -26,9 +25,7 @@ public class AdminVenueDataBuilder : DataBuilder
         var result = new AdminVenueQueryRequestData
         {
             Search = input.Search,
-            Status = input.Status,
-            Page = input.Page,
-            PageSize = AdminPageSize
+            Status = input.Status
         };
 
         return result;
@@ -36,20 +33,17 @@ public class AdminVenueDataBuilder : DataBuilder
 
     public AdminVenueListViewModel
         VenueListToViewModel(
-            PageResult<AdminVenueResponseModel>? page,
+            PageResult<AdminVenueResponseModel> servicePage,
             AdminVenueSearchInputModel input)
     {
+
+        var targetPage = PageResultToViewModel(servicePage, VenueToViewModel);
+
         var result = new AdminVenueListViewModel
         {
-            Venues = page?.PageItems
-                .Select(VenueToViewModel)
-                .ToList() ?? [],
             Search = input.Search,
             Status = input.Status,
-            TotalCount = page?.TotalItemsCount ?? 0,
-            Page = page?.PageMark ?? input.Page,
-            PageSize = page?.PageSize ?? AdminPageSize,
-            TotalPages = page?.TotalPages ?? 0
+            Page = targetPage,
         };
 
         return result;

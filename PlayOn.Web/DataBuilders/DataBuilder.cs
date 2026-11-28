@@ -1,6 +1,7 @@
 ﻿using PlayOn.Services.Data;
 using PlayOn.Web.ViewModels;
 using PlayOn.Web.ViewModels.Error;
+using System.Collections.Immutable;
 
 namespace PlayOn.Web.DataBuilders
 {
@@ -10,12 +11,40 @@ namespace PlayOn.Web.DataBuilders
         {
             var result = new PageRequestData
             {
-                Page = source.PageNumber,
+                PageNumber = source.PageNumber,
                 PageSize = source.PageSize,
             };
             return result;
         }
 
+        public PageInfoViewModel PageInfoToViewModel(PageInfo source)
+        {
+            var target = new PageInfoViewModel
+            {
+                PageNumber = source.PageNumber,
+                PageSize = source.PageSize,
+                TotalItemsCount = source.TotalItemsCount,
+                TotalPages = source.TotalPages,
+            };
+
+            return target;
+        }
+
+
+        public PageResultViewModel<TPageItemTarget>
+            PageResultToViewModel<TPageItemSource, TPageItemTarget>(
+                PageResult<TPageItemSource> source, Func<TPageItemSource, TPageItemTarget> mapper)
+        {
+            var pageInfoViewModel = PageInfoToViewModel(source.PageInfo);
+
+            var target = new PageResultViewModel<TPageItemTarget>
+            {
+                PageInfo = pageInfoViewModel,
+                PageItems = source.PageItems.Select(mapper).ToImmutableList(),
+            };
+
+            return target;
+        }
 
         public virtual ErrorViewModel ServiceStatusToErrorViewModel(ServiceStatus status) => status switch
         {

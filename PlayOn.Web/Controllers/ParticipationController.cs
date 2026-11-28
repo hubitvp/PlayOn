@@ -27,7 +27,7 @@ namespace PlayOn.Web.Controllers
         [HttpGet]
         public async Task<IActionResult>
             Mine(
-                [FromQuery] PageInputModel page,
+                [FromQuery] PageInputModel pageInputModel,
                 MyMatchesTab tab = MyMatchesTab.Upcoming)
         {
             if (!Enum.IsDefined(tab))
@@ -37,14 +37,14 @@ namespace PlayOn.Web.Controllers
 
             if (!ModelState.IsValid)
             {
-                return await ReturnInvalidMineViewAsync(page, tab);
+                return await ReturnInvalidMineViewAsync(pageInputModel, tab);
             }
 
             var matchesRequestData = participationDataBuilder
                 .MyMatchesToRequestData(GetUserId(), tab);
 
             var pageRequestData = participationDataBuilder
-                .PageInputToPageRequestData(page);
+                .PageInputToPageRequestData(pageInputModel);
 
             var response = await participationService
                 .GetSinglePageAsync(matchesRequestData, pageRequestData);
@@ -52,7 +52,7 @@ namespace PlayOn.Web.Controllers
             if (response.Status == ServiceStatus.InvalidInput)
             {
                 AddServiceErrors(response.Errors);
-                return await ReturnInvalidMineViewAsync(page, tab);
+                return await ReturnInvalidMineViewAsync(pageInputModel, tab);
             }
 
             if (response.Status != ServiceStatus.Success)
@@ -62,7 +62,7 @@ namespace PlayOn.Web.Controllers
             }
 
             var viewModel = participationDataBuilder
-                .MyMatchesToViewModel(tab, response.ResponseData, pageRequestData.Page);
+                .MyMatchesToViewModel(tab, response.ResponseData);
 
             return View(viewModel);
         }
@@ -122,14 +122,14 @@ namespace PlayOn.Web.Controllers
         }
 
         private async Task<IActionResult> ReturnInvalidMineViewAsync(
-            PageInputModel page,
+            PageInputModel pageInputModel,
             MyMatchesTab tab)
         {
             var matchesRequestData = participationDataBuilder
                 .MyMatchesToRequestData(GetUserId(), tab);
 
             var pageRequestData = participationDataBuilder
-                .PageInputToPageRequestData(page);
+                .PageInputToPageRequestData(pageInputModel);
 
             var response = await participationService
                 .GetSinglePageAsync(matchesRequestData, pageRequestData);
@@ -141,7 +141,7 @@ namespace PlayOn.Web.Controllers
             }
 
             var viewModel = participationDataBuilder
-                .MyMatchesToViewModel(tab, response.ResponseData, pageRequestData.Page);
+                .MyMatchesToViewModel(tab, response.ResponseData);
 
             return View(nameof(Mine), viewModel);
         }

@@ -58,11 +58,12 @@
     /// <summary>
     /// View model of the venues page: a page of venues.
     /// </summary>
-    public class VenueViewModel : PageViewModel
+    public class VenueViewModel
     {
         /// <summary>
         /// Venues on the current page.
         /// </summary>
-        public required IReadOnlyList<VenueViewModelData> Venues { get; init; }
+        public required PageResultViewModel<VenueViewModelData> Page { get; init; }
+
     }
 }

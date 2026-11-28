@@ -15,10 +15,5 @@ namespace PlayOn.Web.ViewModels.Admin
         [Display(Name = "Search")]
         public string? Search { get; set; }
 
-        /// <summary>
-        /// Number of the requested page, starting from 1.
-        /// </summary>
-        [Range(1, int.MaxValue)]
-        public int Page { get; set; } = 1;
     }
 }

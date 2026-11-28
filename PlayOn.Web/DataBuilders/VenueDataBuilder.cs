@@ -1,8 +1,8 @@
 using PlayOn.Common.Helpers;
+using PlayOn.Services.Data;
 using PlayOn.Services.Data.Venue.ResponseModels;
 using PlayOn.Web.DataBuilders.Formatting;
 using PlayOn.Web.ViewModels.Venue;
-using static PlayOn.Common.ApplicationConstants.PaginationConstants;
 
 namespace PlayOn.Web.DataBuilders;
 
@@ -29,17 +29,15 @@ public class VenueDataBuilder : DataBuilder
 
     public VenueViewModel
         VenueListToViewModel(
-            PageResult<VenueResponseModel>? page,
+            PageResult<VenueResponseModel> servicePage,
             int requestedPage)
     {
+
+        var targetPage = PageResultToViewModel(servicePage, VenueToViewModel);
+
         var result = new VenueViewModel
         {
-            Venues = page?.PageItems
-                .Select(VenueToViewModel)
-                .ToList() ?? [],
-            Page = page?.PageMark ?? requestedPage,
-            PageSize = page?.PageSize ?? DefaultPageSize,
-            TotalPages = page?.TotalPages ?? 0
+            Page = targetPage,
         };
 
         return result;

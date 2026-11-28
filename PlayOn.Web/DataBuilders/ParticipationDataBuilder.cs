@@ -1,10 +1,10 @@
 ﻿using PlayOn.Common.Enums;
 using PlayOn.Common.Helpers;
+using PlayOn.Services.Data;
 using PlayOn.Services.Data.Participation.RequestData;
 using PlayOn.Services.Data.Participation.ResponseModels;
 using PlayOn.Web.DataBuilders.Formatting;
 using PlayOn.Web.ViewModels.Participation;
-using static PlayOn.Common.ApplicationConstants.PaginationConstants;
 
 namespace PlayOn.Web.DataBuilders;
 
@@ -46,21 +46,21 @@ public class ParticipationDataBuilder : DataBuilder
         return result;
     }
 
+
     public MyMatchesViewModel
         MyMatchesToViewModel(
             MyMatchesTab tab,
-            PageResult<MyMatchResponseModel>? page,
-            int requestedPage)
+            PageResult<MyMatchResponseModel> servicePage)
     {
+        var targetPage = PageResultToViewModel(servicePage, x =>
+        {
+            return MyMatchToViewModel(tab, x);
+        });
+
         var result = new MyMatchesViewModel
         {
             Tab = tab,
-            Matches = page?.PageItems
-                .Select(x => MyMatchToViewModel(tab, x))
-                .ToList() ?? [],
-            Page = page?.PageMark ?? requestedPage,
-            PageSize = page?.PageSize ?? DefaultPageSize,
-            TotalPages = page?.TotalPages ?? 0
+            Page = targetPage,
         };
 
         return result;

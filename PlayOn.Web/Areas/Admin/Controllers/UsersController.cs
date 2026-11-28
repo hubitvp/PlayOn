@@ -2,6 +2,7 @@
 using PlayOn.Services.Contracts;
 using PlayOn.Services.Data;
 using PlayOn.Web.DataBuilders;
+using PlayOn.Web.ViewModels;
 using PlayOn.Web.ViewModels.Admin;
 
 namespace PlayOn.Web.Areas.Admin.Controllers
@@ -20,10 +21,11 @@ namespace PlayOn.Web.Areas.Admin.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index([FromQuery] AdminUserSearchInputModel input)
+        public async Task<IActionResult>
+            Index(
+                [FromQuery] AdminUserSearchInputModel input,
+                [FromQuery] PageInputModel pageInputModel)
         {
-            input.Page = Math.Max(1, input.Page);
-
             if (!ModelState.IsValid)
             {
                 return await ReturnInvalidIndexViewAsync(input);
@@ -31,7 +33,9 @@ namespace PlayOn.Web.Areas.Admin.Controllers
 
             var requestData = userDataBuilder.UserQueryToRequestData(input);
 
-            var response = await userService.GetUsersAsync(requestData);
+            var pageRequestData = userDataBuilder.PageInputToPageRequestData(pageInputModel);
+
+            var response = await userService.GetUsersAsync(requestData, pageRequestData);
 
             if (response.Status == ServiceStatus.InvalidInput)
             {
@@ -52,7 +56,12 @@ namespace PlayOn.Web.Areas.Admin.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> SetActive(Guid id, bool isActive, AdminUserSearchInputModel filter)
+        public async Task<IActionResult>
+            SetActive(
+                Guid id,
+                bool isActive,
+                AdminUserSearchInputModel filter,
+                PageInputModel pageInputModel)
         {
             if (id == Guid.Empty)
             {
@@ -74,12 +83,17 @@ namespace PlayOn.Web.Areas.Admin.Controllers
                 ? "The account was activated."
                 : "The account was deactivated.";
 
-            return RedirectToIndex(filter);
+            return RedirectToAction(nameof(Index), new { filter.Search, filter.Status, page = pageInputModel.PageNumber });
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> SetAdministrator(Guid id, bool isAdministrator, AdminUserSearchInputModel filter)
+        public async Task<IActionResult>
+            SetAdministrator(
+                Guid id,
+                bool isAdministrator,
+                AdminUserSearchInputModel filter,
+                PageInputModel pageInputModel)
         {
             if (id == Guid.Empty)
             {
@@ -101,15 +115,16 @@ namespace PlayOn.Web.Areas.Admin.Controllers
                 ? "The user is now an administrator."
                 : "Administrator rights were removed.";
 
-            return RedirectToIndex(filter);
+            return RedirectToAction(nameof(Index), new { filter.Search, filter.Status, page = pageInputModel.PageNumber });
+
         }
 
-        private async Task<IActionResult> ReturnInvalidIndexViewAsync(AdminUserSearchInputModel input)
+        private async Task<IActionResult>
+            ReturnInvalidIndexViewAsync(AdminUserSearchInputModel input)
         {
-            var defaultInput = new AdminUserSearchInputModel { Page = 1 };
-            var requestData = userDataBuilder.UserQueryToRequestData(defaultInput);
+            var requestData = userDataBuilder.UserQueryToRequestData(input);
 
-            var response = await userService.GetUsersAsync(requestData);
+            var response = await userService.GetUsersAsync(requestData, new PageRequestData());
 
             if (response.Status != ServiceStatus.Success)
             {
@@ -117,14 +132,14 @@ namespace PlayOn.Web.Areas.Admin.Controllers
                 return View("Error", errorViewModel);
             }
 
-            var viewModel = userDataBuilder.UserListToViewModel(response.ResponseData, defaultInput, GetUserId());
+            var viewModel = userDataBuilder.UserListToViewModel(response.ResponseData, input, GetUserId());
 
             return View(nameof(Index), viewModel);
         }
 
-        private IActionResult RedirectToIndex(AdminUserSearchInputModel filter)
-        {
-            return RedirectToAction(nameof(Index), new { filter.Search, filter.Status, filter.Page });
-        }
+        //private IActionResult RedirectToIndex(AdminUserSearchInputModel filter)
+        //{
+        //    return RedirectToAction(nameof(Index), new { filter.Search, filter.Status, page = filter.Page });
+        //}
     }
 }

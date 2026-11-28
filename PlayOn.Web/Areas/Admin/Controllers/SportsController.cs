@@ -2,6 +2,7 @@
 using PlayOn.Services.Contracts;
 using PlayOn.Services.Data;
 using PlayOn.Web.DataBuilders;
+using PlayOn.Web.ViewModels;
 using PlayOn.Web.ViewModels.Admin;
 
 namespace PlayOn.Web.Areas.Admin.Controllers
@@ -20,10 +21,11 @@ namespace PlayOn.Web.Areas.Admin.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index([FromQuery] AdminSportSearchInputModel input)
+        public async Task<IActionResult>
+            Index(
+                [FromQuery] AdminSportSearchInputModel input,
+                PageInputModel pageInputModel)
         {
-            input.Page = Math.Max(1, input.Page);
-
             if (!ModelState.IsValid)
             {
                 return await ReturnInvalidIndexViewAsync(input);
@@ -31,7 +33,9 @@ namespace PlayOn.Web.Areas.Admin.Controllers
 
             var requestData = sportDataBuilder.SportQueryToRequestData(input);
 
-            var response = await sportService.GetSportsAsync(requestData);
+            var pageRequestData = sportDataBuilder.PageInputToPageRequestData(pageInputModel);
+
+            var response = await sportService.GetSportsAsync(requestData, pageRequestData);
 
             if (response.Status == ServiceStatus.InvalidInput)
             {
@@ -169,12 +173,13 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        private async Task<IActionResult> ReturnInvalidIndexViewAsync(AdminSportSearchInputModel input)
+        private async Task<IActionResult>
+            ReturnInvalidIndexViewAsync(
+                AdminSportSearchInputModel input)
         {
-            var defaultInput = new AdminSportSearchInputModel { Page = 1 };
-            var requestData = sportDataBuilder.SportQueryToRequestData(defaultInput);
+            var requestData = sportDataBuilder.SportQueryToRequestData(input);
 
-            var response = await sportService.GetSportsAsync(requestData);
+            var response = await sportService.GetSportsAsync(requestData, new PageRequestData());
 
             if (response.Status != ServiceStatus.Success)
             {
@@ -182,7 +187,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
                 return View("Error", errorViewModel);
             }
 
-            var viewModel = sportDataBuilder.SportListToViewModel(response.ResponseData, defaultInput);
+            var viewModel = sportDataBuilder.SportListToViewModel(response.ResponseData, input);
 
             return View(nameof(Index), viewModel);
         }

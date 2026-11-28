@@ -3,12 +3,12 @@
     /// <summary>
     /// View model of the pagination control.
     /// </summary>
-    public class PaginationViewModel
+    public class PageDataModel
     {
         /// <summary>
         /// Number of the current page.
         /// </summary>
-        public required int Page { get; init; }
+        public required int PageNumber { get; init; }
 
         /// <summary>
         /// Total number of pages.

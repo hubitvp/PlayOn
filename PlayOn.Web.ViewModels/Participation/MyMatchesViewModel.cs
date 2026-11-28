@@ -5,7 +5,7 @@ namespace PlayOn.Web.ViewModels.Participation
     /// <summary>
     /// View model of the page listing the current user's matches.
     /// </summary>
-    public class MyMatchesViewModel : PageViewModel
+    public class MyMatchesViewModel
     {
         /// <summary>
         /// The tab (e.g. upcoming or past) selecting which of the user's matches are shown.
@@ -15,7 +15,8 @@ namespace PlayOn.Web.ViewModels.Participation
         /// <summary>
         /// Matches on the current page.
         /// </summary>
-        public required IReadOnlyList<MyMatchViewModel> Matches { get; init; }
+        public required PageResultViewModel<MyMatchViewModel> Page { get; init; }
+
     }
 
     /// <summary>

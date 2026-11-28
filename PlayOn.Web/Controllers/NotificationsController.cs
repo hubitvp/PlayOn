@@ -24,21 +24,21 @@ namespace PlayOn.Web.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index([FromQuery] PageInputModel page)
+        public async Task<IActionResult> Index([FromQuery] PageInputModel pageInputModel)
         {
             if (!ModelState.IsValid)
             {
-                return await ReturnInvalidIndexViewAsync(page);
+                return await ReturnInvalidIndexViewAsync(pageInputModel);
             }
 
             var userId = GetUserId();
-            var pageRequestData = notificationDataBuilder.PageInputToPageRequestData(page);
+            var pageRequestData = notificationDataBuilder.PageInputToPageRequestData(pageInputModel);
             var serviceResponse = await notificationService.GetMainResponseModelAsync(userId, pageRequestData);
 
             if (serviceResponse.Status == ServiceStatus.InvalidInput)
             {
                 AddServiceErrors(serviceResponse.Errors);
-                return await ReturnInvalidIndexViewAsync(page);
+                return await ReturnInvalidIndexViewAsync(pageInputModel);
             }
 
             if (serviceResponse.Status != ServiceStatus.Success)
@@ -88,10 +88,10 @@ namespace PlayOn.Web.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        private async Task<IActionResult> ReturnInvalidIndexViewAsync(PageInputModel page)
+        private async Task<IActionResult> ReturnInvalidIndexViewAsync(PageInputModel pageInputModel)
         {
             var userId = GetUserId();
-            var pageRequestData = notificationDataBuilder.PageInputToPageRequestData(page);
+            var pageRequestData = notificationDataBuilder.PageInputToPageRequestData(pageInputModel);
             var serviceResponse = await notificationService.GetMainResponseModelAsync(userId, pageRequestData);
 
             if (serviceResponse.Status != ServiceStatus.Success)

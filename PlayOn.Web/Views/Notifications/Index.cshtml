@@ -39,14 +39,14 @@ else
         }
     </div>
 
-    var pagination = new PaginationViewModel
+    var pagination = new PageDataModel
     {
-        Page = Model.Page.PageMark,
-        TotalPages = Model.Page.TotalPages,
-        PageUrl = page => Url.Action("Index", "Notifications", new { page })!
+        PageNumber = Model.Page.PageInfo.PageNumber,
+        TotalPages = Model.Page.PageInfo.TotalPages,
+        PageUrl = pageNumber => Url.Action("Index", "Notifications", new { page = pageNumber })!
     };
 
     <div class="mt-4">
-        <partial name="_PaginationPartial" model="@pagination" />
+        <partial name="_PageDataPartial" model="@pagination" />
     </div>
 }

@@ -27,7 +27,7 @@
 
 <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 
-@if (Model.Matches == null || Model.Matches.Count == 0)
+@if (Model.Page.PageItems == null || Model.Page.PageItems.Count == 0)
 {
     <div class="text-center text-muted py-5">
         <p class="mb-2">Nothing here yet.</p>
@@ -37,7 +37,7 @@
 else
 {
     <div class="list-group shadow-sm">
-        @foreach (var match in Model.Matches)
+        @foreach (var match in Model.Page.PageItems)
         {
             <div class="list-group-item">
                 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
@@ -101,14 +101,14 @@ else
         }
     </div>
 
-    var pagination = new PaginationViewModel
+    var pagination = new PageDataModel
     {
-        Page = Model.Page,
-        TotalPages = Model.TotalPages,
-        PageUrl = p => Url.Action("Mine", "Participation", new { tab = Model.Tab, page = p })!
+        PageNumber = Model.Page.PageInfo.PageNumber,
+        TotalPages = Model.Page.PageInfo.TotalPages,
+        PageUrl = pageNumber => Url.Action("Mine", "Participation", new { tab = Model.Tab, page = pageNumber })!
     };
 
     <div class="mt-4">
-        <partial name="_PaginationPartial" model="@pagination" />
+        <partial name="_PageDataPartial" model="@pagination" />
     </div>
 }

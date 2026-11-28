@@ -65,13 +65,13 @@
 }
 else
 {
-    var first = (Model.Page.PageMark - 1) * Model.Page.PageSize + 1;
+    var first = (Model.Page.PageInfo.PageNumber - 1) * Model.Page.PageInfo.PageSize + 1;
     var last = first + Model.Page.PageItems.Count - 1;
 
     <div id="matches" class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="h5 mb-0">Upcoming matches</h2>
         <div class="d-flex align-items-center gap-3">
-            <span class="text-muted small">Showing @first&ndash;@last of @Model.Page.TotalItemsCount</span>
+            <span class="text-muted small">Showing @first&ndash;@last of @Model.Page.PageInfo.TotalItemsCount</span>
             <a asp-controller="Matches" asp-action="Index" class="small text-decoration-none">All matches &rarr;</a>
         </div>
     </div>
@@ -83,26 +83,26 @@ else
         }
     </div>
 
-    var pagination = new PaginationViewModel
+    var pagination = new PageDataModel
     {
-        Page = Model.Page.PageMark,
-        TotalPages = Model.Page.TotalPages,
-        PageUrl = page => Url.Action("Index", "Home", new
+        PageNumber = Model.Page.PageInfo.PageNumber,
+        TotalPages = Model.Page.PageInfo.TotalPages,
+        PageUrl = pageNumber => Url.Action("Index", "Home", new
         {
-            page,
             sport = Model.SportId,
             city = Model.City,
-            from = Model.From
-        }, null, null, "matches")!
+            from = Model.From,
+            page = pageNumber,
+        })!
     };
 
     <div class="mt-4">
-        <partial name="_PaginationPartial" model="@pagination" />
+        <partial name="_PageDataPartial" model="@pagination" />
     </div>
 }
 
 @section Styles {
-    <link rel="stylesheet" href="~/lib/flatpickr/dist/flatpickr.min.css" />
+    <link rel="stylesheet" href="~/lib/flatpickr/dist/flatpickr.min.css" asp-append-version="true" />
 }
 
 @section Scripts {

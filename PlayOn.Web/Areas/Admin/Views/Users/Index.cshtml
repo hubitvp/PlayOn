@@ -1,11 +1,11 @@
 ﻿@model AdminUserListViewModel
 @{
     ViewData["Title"] = "Users";
-    var users = Model.Users;
+    var users = Model.Page.PageItems;
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Users <span class="text-muted fs-6">(@Model.TotalCount)</span></h1>
+    <h1 class="h3 mb-0">Users <span class="text-muted fs-6">(@Model.Page.PageInfo.TotalItemsCount)</span></h1>
 </div>
 
 <form method="get" class="row g-2 mb-3">
@@ -83,7 +83,7 @@
                             <input type="hidden" name="isAdministrator" value="@((!user.IsAdministrator).ToString().ToLowerInvariant())" />
                             <input type="hidden" name="Search" value="@Model.Search" />
                             <input type="hidden" name="Status" value="@Model.Status" />
-                            <input type="hidden" name="Page" value="@Model.Page" />
+                            <input type="hidden" name="page" value="@Model.Page.PageInfo.PageNumber" />
                             <button type="submit" class="btn btn-sm btn-outline-secondary">
                                 @(user.IsAdministrator ? "Remove admin" : "Make admin")
                             </button>
@@ -99,13 +99,13 @@
     </tbody>
 </table>
 </div>
-
 @{
-    var pagination = new PaginationViewModel
+    var pagination = new PageDataModel
     {
-        Page = Model.Page,
-        TotalPages = Model.TotalPages,
-        PageUrl = p => Url.Action("Index", "Users", new { area = "Admin", Model.Search, Model.Status, Page = p })!
+        PageNumber = Model.Page.PageInfo.PageNumber,
+        TotalPages = Model.Page.PageInfo.TotalPages,
+        PageUrl = pageNumber => Url.Action("Index", "Users", new { area = "Admin", search = Model.Search, status = Model.Status, page = pageNumber })!
     };
 }
-<partial name="_PaginationPartial" model="@pagination" />
+
+<partial name="_PageDataPartial" model="@pagination" />

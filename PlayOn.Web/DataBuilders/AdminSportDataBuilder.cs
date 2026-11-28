@@ -1,12 +1,12 @@
 ﻿using PlayOn.Common.Helpers;
+using PlayOn.Services.Data;
 using PlayOn.Services.Data.AdminSports.RequestData;
 using PlayOn.Services.Data.AdminSports.ResponseModels;
 using PlayOn.Web.ViewModels.Admin;
-using static PlayOn.Common.ApplicationConstants.PaginationConstants;
 
 namespace PlayOn.Web.DataBuilders;
 
-public class AdminSportDataBuilder : DataBuilder
+public class AdminSportDataBuilder : AdminDataBuilder
 {
     public AdminSportQueryRequestData
         SportQueryToRequestData(AdminSportSearchInputModel input)
@@ -14,8 +14,6 @@ public class AdminSportDataBuilder : DataBuilder
         var result = new AdminSportQueryRequestData
         {
             Search = input.Search,
-            Page = input.Page,
-            PageSize = AdminPageSize
         };
 
         return result;
@@ -23,19 +21,16 @@ public class AdminSportDataBuilder : DataBuilder
 
     public AdminSportListViewModel
         SportListToViewModel(
-            PageResult<AdminSportResponseModel>? page,
+            PageResult<AdminSportResponseModel> servicePage,
             AdminSportSearchInputModel input)
     {
+
+        var targetPage = PageResultToViewModel(servicePage, SportToViewModel);
+
         var result = new AdminSportListViewModel
         {
-            Sports = page?.PageItems
-                .Select(SportToViewModel)
-                .ToList() ?? [],
             Search = input.Search,
-            TotalCount = page?.TotalItemsCount ?? 0,
-            Page = page?.PageMark ?? input.Page,
-            PageSize = page?.PageSize ?? AdminPageSize,
-            TotalPages = page?.TotalPages ?? 0
+            Page = targetPage,
         };
 
         return result;

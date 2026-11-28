@@ -30,7 +30,7 @@ namespace PlayOn.Web.Controllers
         public async Task<IActionResult>
             Index(
                 [FromQuery] HomeViewModel model,
-                [FromQuery] PageInputModel pageInput)
+                [FromQuery] PageInputModel pageInputModel)
         {
             if (!ModelState.IsValid)
             {
@@ -39,7 +39,7 @@ namespace PlayOn.Web.Controllers
 
             var searchRequestData = homeDataBuilder.HomeSearchToRequestData(model);
 
-            var pageRequestData = homeDataBuilder.PageInputToPageRequestData(pageInput);
+            var pageRequestData = homeDataBuilder.PageInputToPageRequestData(pageInputModel);
 
             var serviceResponse = await homeService
                 .GetMainResponseModelAsync(searchRequestData, pageRequestData);
