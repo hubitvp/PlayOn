@@ -59,6 +59,6 @@ namespace PlayOn.Web.ViewModels
         /// <summary>
         /// Number of items per page; always the default page size.
         /// </summary>
-        public int PageSize { get; } = DefaultPageSize;
+        public int PageSize { get; init; } = DefaultPageSize;
     }
 }
