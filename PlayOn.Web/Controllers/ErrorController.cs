@@ -10,13 +10,13 @@ namespace PlayOn.Web.Controllers
     /// anonymous users.
     /// </summary>
     [AllowAnonymous]
+    [IgnoreAntiforgeryToken]
     public class ErrorController : Controller
     {
         /// <summary>
         /// Renders the error page for the given status code: 404 and 500 have dedicated views,
         /// every other code uses the generic error view.
         /// </summary>
-        [HttpGet]
         [ResponseCache(
             Duration = 0,
             Location = ResponseCacheLocation.None,
@@ -35,8 +35,11 @@ namespace PlayOn.Web.Controllers
             };
         }
 
-        /// <summary>Fallback for unhandled exceptions. Renders the 500 error page.</summary>
-        [HttpGet]
+        /// <summary>
+        /// Fallback for unhandled exceptions. Renders the 500 error page. It has no HTTP verb
+        /// restriction because the exception handler re-runs the failed request with its original
+        /// method, which is often POST.
+        /// </summary>
         [ResponseCache(
             Duration = 0,
             Location = ResponseCacheLocation.None,
