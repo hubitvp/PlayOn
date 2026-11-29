@@ -89,7 +89,7 @@ public class AdminVenueDataBuilder : AdminDataBuilder
     public AdminVenueFormViewModel
         NewVenueForm()
     {
-        var tomorrow = DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime).AddDays(1);
+        var tomorrow = DateOnly.FromDateTime(timeProvider.GetLocalNow().LocalDateTime).AddDays(1);
 
         var result = new AdminVenueFormViewModel
         {

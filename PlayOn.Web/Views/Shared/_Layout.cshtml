@@ -1,3 +1,4 @@
+@inject TimeProvider Time
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -63,7 +64,7 @@
 
     <footer class="border-top py-3 text-muted small">
         <div class="container d-flex justify-content-between">
-            <span>&copy; @DateTime.Now.Year PlayOn - amateur sports, organised.</span>
+            <span>&copy; @Time.GetLocalNow().LocalDateTime.Year PlayOn - amateur sports, organised.</span>
         </div>
     </footer>
 

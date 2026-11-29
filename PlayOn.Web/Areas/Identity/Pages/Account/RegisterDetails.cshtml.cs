@@ -134,7 +134,7 @@ public class RegisterDetailsModel : PageModel
             DisplayName = Input!.FullName.Trim(),
             PhoneNumber = Input.PhoneNumber.Trim(),
             Address = string.IsNullOrWhiteSpace(Input.Address) ? null : Input.Address.Trim(),
-            City = Input.City,
+            City = Input.City.Trim(),
             JoinDate = DateOnly.FromDateTime(_timeProvider.GetLocalNow().LocalDateTime),
             EmailConfirmed = true,
             PhoneNumberConfirmed = true,

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PlayOn.Data;
@@ -114,8 +115,24 @@ namespace PlayOn.Web
 
                 options.Cookie.SameSite = SameSiteMode.Strict;
 
+                // The cookie must use the real clock. With the simulated (fixed or shifted) clock
+                // the expiry of a persistent cookie can lie in the past and users cannot sign in.
                 options.TimeProvider = TimeProvider.System;
             });
+
+            // The other Identity cookies are pinned to the real clock for the same reason.
+            builder.Services.ConfigureExternalCookie(options =>
+            {
+                options.TimeProvider = TimeProvider.System;
+            });
+
+            builder.Services.Configure<CookieAuthenticationOptions>(
+                IdentityConstants.TwoFactorRememberMeScheme,
+                options => options.TimeProvider = TimeProvider.System);
+
+            builder.Services.Configure<CookieAuthenticationOptions>(
+                IdentityConstants.TwoFactorUserIdScheme,
+                options => options.TimeProvider = TimeProvider.System);
 
             builder.Services.AddLocalResources(builder.Configuration, builder.Environment);
 

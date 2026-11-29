@@ -7,6 +7,7 @@ using PlayOn.Web.Clock;
 using PlayOn.Web.DataBuilders;
 using PlayOn.Web.DataBuilders.Formatting;
 using PlayOn.Web.Validation;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace PlayOn.Web.Extensions
 {
@@ -70,7 +71,8 @@ namespace PlayOn.Web.Extensions
 
 
         /// <summary>
-        /// Registers <see cref="AppTimeProvider"/> as a singleton and binds
+        /// Registers <see cref="AppTimeProvider"/> as a singleton, makes it the <see cref="TimeProvider"/>
+        /// of the application and binds
         /// <see cref="ClockOptions"/> from the "Clock" configuration section. Outside the
         /// Development environment the clock mode is forced to <see cref="ClockMode.System"/>, so a
         /// fixed or shifted clock can never be used in production.
@@ -91,6 +93,11 @@ namespace PlayOn.Web.Extensions
             }
 
             services.AddSingleton<AppTimeProvider>();
+
+            // Anything that asks for TimeProvider gets the application clock. The authentication
+            // cookies are pinned to the real system clock in Program.cs and do not use this one.
+            services.Replace(ServiceDescriptor.Singleton<TimeProvider>(
+                serviceProvider => serviceProvider.GetRequiredService<AppTimeProvider>()));
 
             return services;
         }
