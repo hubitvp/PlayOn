@@ -5,6 +5,7 @@ using PlayOn.Data;
 using PlayOn.Data.Models;
 using PlayOn.Data.Seeding;
 using PlayOn.Web.Extensions;
+using PlayOn.Web.Security;
 
 namespace PlayOn.Web
 {
@@ -66,16 +67,29 @@ namespace PlayOn.Web
 
             builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
+            var lockoutSettings = builder.Configuration
+                .GetSection(LockoutSettings.SectionName)
+                .Get<LockoutSettings>() ?? new LockoutSettings();
+
+            builder.Services.Configure<LockoutSettings>(
+                builder.Configuration.GetSection(LockoutSettings.SectionName));
+
             builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
                 {
                     options.SignIn.RequireConfirmedAccount = false;
+
+                    options.Lockout.AllowedForNewUsers = lockoutSettings.Enabled;
+                    options.Lockout.MaxFailedAccessAttempts = lockoutSettings.MaxFailedAccessAttempts;
+                    options.Lockout.DefaultLockoutTimeSpan =
+                        TimeSpan.FromMinutes(lockoutSettings.DefaultLockoutMinutes);
 
                     builder.Configuration
                         .GetSection("Identity:Password")
                         .Bind(options.Password);
                 })
                 .AddRoles<ApplicationRole>()
-                .AddEntityFrameworkStores<PlayOnDbContext>();
+                .AddEntityFrameworkStores<PlayOnDbContext>()
+                .AddSignInManager<PlayOnSignInManager>();
 
             builder.Services.AddControllersWithViews(
                 options =>
@@ -85,6 +99,12 @@ namespace PlayOn.Web
                     );
                 });
 
+
+            // A deactivated user is signed out within this interval (the default is 30 minutes).
+            builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+            {
+                options.ValidationInterval = TimeSpan.FromMinutes(1);
+            });
 
             builder.Services.ConfigureApplicationCookie(options =>
             {
