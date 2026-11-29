@@ -35,7 +35,7 @@ namespace PlayOn.Web.Clock
         /// Initializes the provider with an explicit source of real time, which allows the system
         /// clock to be substituted (for example in tests).
         /// </summary>
-        internal AppTimeProvider(ClockOptions options, TimeProvider realTime)
+        public AppTimeProvider(ClockOptions options, TimeProvider realTime)
         {
             initial = options;
             realTimeProvider = realTime;
