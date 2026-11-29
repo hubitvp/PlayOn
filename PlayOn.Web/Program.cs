@@ -158,9 +158,27 @@ namespace PlayOn.Web
 
             app.UseHttpsRedirection();
 
+
+            app.Use(async (context, next) =>
+            {
+                await next();
+
+                if (context.Response.StatusCode == StatusCodes.Status404NotFound &&
+                    !context.Response.HasStarted &&
+                    IsStaticAssetPath(context.Request.Path))
+                {
+                    context.Response.Clear();
+                    context.Response.StatusCode = StatusCodes.Status404NotFound;
+                }
+            });
+
+            // Re-executes the request on the error page, which keeps the original URL and status
+            // code. Only the middleware after this line runs again, so it must come before
+            // UseRouting for the error page to be routed.
+            app.UseStatusCodePagesWithReExecute("/Error/Index", "?statusCode={0}");
+
             app.UseRouting();
 
-            app.UseStatusCodePagesWithRedirects("/Error/Index?statusCode={0}");
 
             app.UseAuthentication();
             app.UseAuthorization();
@@ -187,6 +205,21 @@ namespace PlayOn.Web
                .WithStaticAssets();
 
             await app.RunAsync();
+        }
+
+
+        private static readonly HashSet<string> StaticAssetExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".css", ".js", ".mjs", ".map",
+            ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico",
+            ".woff", ".woff2", ".ttf", ".eot",
+            ".json", ".xml", ".txt"
+        };
+
+        private static bool IsStaticAssetPath(PathString path)
+        {
+            var ext = Path.GetExtension(path.Value);
+            return !string.IsNullOrEmpty(ext) && StaticAssetExtensions.Contains(ext);
         }
     }
 }
