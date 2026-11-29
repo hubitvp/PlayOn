@@ -6,7 +6,9 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Options;
 using PlayOn.Data.Models;
+using PlayOn.Web.Security;
 using System.ComponentModel.DataAnnotations;
 
 namespace PlayOn.Web.Areas.Identity.Pages.Account;
@@ -16,15 +18,18 @@ public class LoginModel : PageModel
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly ILogger<LoginModel> _logger;
+    private readonly LockoutSettings _lockoutSettings;
 
     public LoginModel(
         SignInManager<ApplicationUser> signInManager,
         UserManager<ApplicationUser> userManager,
-        ILogger<LoginModel> logger)
+        ILogger<LoginModel> logger,
+        IOptions<LockoutSettings> lockoutSettings)
     {
         _signInManager = signInManager;
         _userManager = userManager;
         _logger = logger;
+        _lockoutSettings = lockoutSettings.Value;
     }
 
     /// <summary>
@@ -118,10 +123,15 @@ public class LoginModel : PageModel
                 return Page();
             }
 
-            // This doesn't count login failures towards account lockout
-            // To enable password failures to trigger account lockout, set lockoutOnFailure: true
-            //var result = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
-            var result = await _signInManager.PasswordSignInAsync(user, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+            // Failed passwords count towards account lockout when it is enabled in the settings
+            // ("Identity:Lockout"). Accounts created while it was off are switched on here so that
+            // they are protected too.
+            if (_lockoutSettings.Enabled && !user.LockoutEnabled)
+            {
+                await _userManager.SetLockoutEnabledAsync(user, true);
+            }
+
+            var result = await _signInManager.PasswordSignInAsync(user, Input.Password, Input.RememberMe, lockoutOnFailure: _lockoutSettings.Enabled);
             if (result.Succeeded)
             {
                 _logger.LogInformation("User logged in.");
@@ -130,6 +140,12 @@ public class LoginModel : PageModel
             if (result.RequiresTwoFactor)
             {
                 return RedirectToPage("./LoginWith2fa", new { ReturnUrl = returnUrl, RememberMe = Input.RememberMe });
+            }
+            if (result.IsNotAllowed && !user.IsActive)
+            {
+                _logger.LogWarning("Sign-in refused: the account is deactivated.");
+                ModelState.AddModelError(string.Empty, "This account has been deactivated. Please contact an administrator.");
+                return Page();
             }
             if (result.IsLockedOut)
             {
