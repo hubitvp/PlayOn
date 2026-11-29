@@ -8,6 +8,9 @@ using PlayOn.Web.Controllers;
 
 namespace PlayOn.Web.ApiControllers
 {
+    /// <summary>
+    /// JSON API for notifications, served under <c>api/notifications</c> to signed-in users only.
+    /// </summary>
     [Authorize]
     [ApiController]
     [Route("api/notifications")]
@@ -15,6 +18,9 @@ namespace PlayOn.Web.ApiControllers
     {
         private readonly INotificationService notificationService;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="NotificationsApiController"/> class.
+        /// </summary>
         public NotificationsApiController(
             INotificationService notificationService,
             UserManager<ApplicationUser> userManager)
@@ -23,6 +29,10 @@ namespace PlayOn.Web.ApiControllers
             this.notificationService = notificationService;
         }
 
+        /// <summary>
+        /// Returns the unread notification count of the current user as <c>{ unread }</c>, or a 400
+        /// response when the count cannot be retrieved.
+        /// </summary>
         [HttpGet]
         public async Task<IActionResult> GetLatest()
         {

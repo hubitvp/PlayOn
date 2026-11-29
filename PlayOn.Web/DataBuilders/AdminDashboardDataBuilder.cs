@@ -4,15 +4,24 @@ using PlayOn.Web.ViewModels.Admin;
 
 namespace PlayOn.Web.DataBuilders;
 
+/// <summary>
+/// Maps between the administration dashboard view models and the dashboard service models.
+/// </summary>
 public class AdminDashboardDataBuilder : DataBuilder
 {
     private readonly IDisplayFormatter displayFormatter;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="AdminDashboardDataBuilder"/> class.
+    /// </summary>
     public AdminDashboardDataBuilder(IDisplayFormatter displayFormatter)
     {
         this.displayFormatter = displayFormatter;
     }
 
+    /// <summary>
+    /// Maps the dashboard statistics and the upcoming matches to the dashboard view model.
+    /// </summary>
     public AdminDashboardViewModel
         DashboardToViewModel(AdminDashboardResponseModel source)
     {
@@ -35,6 +44,7 @@ public class AdminDashboardDataBuilder : DataBuilder
         return result;
     }
 
+    /// <summary>Maps an upcoming match to its dashboard row, with a formatted start time.</summary>
     public AdminUpcomingMatchViewModel
         UpcomingMatchToViewModel(AdminUpcomingMatchResponseModel source)
     {

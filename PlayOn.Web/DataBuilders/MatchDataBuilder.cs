@@ -12,19 +12,24 @@ using System.Globalization;
 
 namespace PlayOn.Web.DataBuilders;
 
+/// <summary>
+/// Maps between the match view models and the match, attendance and option service models.
+/// </summary>
 public class MatchDataBuilder : DataBuilder
 {
     private readonly IDisplayFormatter displayFormatter;
-    private readonly SportDataBuilder sportDataBuilder;
 
+    /// <summary>Initializes a new instance of the <see cref="MatchDataBuilder"/> class.</summary>
     public MatchDataBuilder(
-        SportDataBuilder sportDataBuilder,
         IDisplayFormatter displayFormatter)
     {
-        this.sportDataBuilder = sportDataBuilder;
         this.displayFormatter = displayFormatter;
     }
 
+    /// <summary>
+    /// Maps the match search form to a service request. An unparsable start date is treated as no
+    /// date.
+    /// </summary>
     public MatchSearchRequestData
         MatchSearchToRequestData(
             MatchViewModel source)
@@ -49,6 +54,7 @@ public class MatchDataBuilder : DataBuilder
         return result;
     }
 
+    /// <summary>Fills the match list view model from a service response.</summary>
     public MatchViewModel ToViewModel(
         MatchViewModel model,
         MatchResponseModel source)
@@ -56,6 +62,10 @@ public class MatchDataBuilder : DataBuilder
         return ToViewModel(model, source.Page, source.Options);
     }
 
+    /// <summary>
+    /// Fills the match list view model with a page of match cards and the sport, court and venue
+    /// options.
+    /// </summary>
     public MatchViewModel
         ToViewModel(
             MatchViewModel model,
@@ -87,6 +97,7 @@ public class MatchDataBuilder : DataBuilder
         return model;
     }
 
+    /// <summary>Maps a match to its card view model, with formatted start time and price.</summary>
     public MatchCardViewModel
         MatchCardToViewModel(
             MatchCardResponseModel source)
@@ -113,6 +124,10 @@ public class MatchDataBuilder : DataBuilder
         return result;
     }
 
+    /// <summary>
+    /// Maps the details of a match to its view model, including the end time, the permissions of
+    /// the current user and the participants.
+    /// </summary>
     public MatchDetailsViewModel
         MatchDetailsToViewModel(
             MatchDetailsResponseModel source,
@@ -161,6 +176,7 @@ public class MatchDataBuilder : DataBuilder
         return result;
     }
 
+    /// <summary>Maps a participant of a match to its view model.</summary>
     public MatchParticipantViewModel
         MatchParticipantToViewModel(
             MatchParticipantResponseModel source)
@@ -178,6 +194,7 @@ public class MatchDataBuilder : DataBuilder
         return result;
     }
 
+    /// <summary>Maps the editable data of a match to the edit form.</summary>
     public MatchEditViewModel
         MatchEditToViewModel(
             MatchEditResponseModel source)
@@ -200,6 +217,10 @@ public class MatchDataBuilder : DataBuilder
     }
 
 
+    /// <summary>
+    /// Fills the read-only part of the edit form (sport, court, venue, start time, joined players)
+    /// from the display data, so that a posted form can be shown again.
+    /// </summary>
     public MatchEditViewModel
         MatchEditApplyDisplayData(
             MatchEditViewModel target,
@@ -222,6 +243,9 @@ public class MatchDataBuilder : DataBuilder
 
 
 
+    /// <summary>
+    /// Fills the read-only part of the edit form from the full edit response of the service.
+    /// </summary>
     public MatchEditViewModel
         MatchEditApplyDisplayData(
             MatchEditViewModel target,
@@ -230,6 +254,7 @@ public class MatchDataBuilder : DataBuilder
         return MatchEditApplyDisplayData(target, source.EditDisplayDataResponseModel);
     }
 
+    /// <summary>Maps the submitted edit form to the update request of the service.</summary>
     public MatchUpdateRequestData
         MatchEditToRequestData(
             Guid matchId,
@@ -256,6 +281,9 @@ public class MatchDataBuilder : DataBuilder
         return result;
     }
 
+    /// <summary>
+    /// Maps a sport option to a dropdown item, selecting it when it is the currently chosen sport.
+    /// </summary>
     public SelectListItem
         SportOptionToSelectListItem(
             SportOptionResponseModel source,
@@ -270,6 +298,9 @@ public class MatchDataBuilder : DataBuilder
         return target;
     }
 
+    /// <summary>
+    /// Maps a court option to its view model, including the sports it can be used for.
+    /// </summary>
     public CourtOptionViewModel
         CourtOptionToViewModel(
             CourtOptionResponseModel source)
@@ -286,6 +317,10 @@ public class MatchDataBuilder : DataBuilder
         return result;
     }
 
+    /// <summary>
+    /// Maps a venue slot to a selectable option, with a label and its start and closing time in
+    /// minutes since midnight.
+    /// </summary>
     public VenueOptionViewModel
         VenueOptionToViewModel(
             VenueOptionResponseModel source)
@@ -302,6 +337,7 @@ public class MatchDataBuilder : DataBuilder
         return target;
     }
 
+    /// <summary>Maps the data of a match to the cancel form.</summary>
     public MatchCancelViewModel
         MatchCancelToViewModel(
             Guid matchId,
@@ -312,6 +348,10 @@ public class MatchDataBuilder : DataBuilder
         return MatchCancelApplyDisplayData(result, source);
     }
 
+    /// <summary>
+    /// Fills the read-only part of the cancel form from the service data, so that a posted form can
+    /// be shown again.
+    /// </summary>
     public MatchCancelViewModel
         MatchCancelApplyDisplayData(
             MatchCancelViewModel target,
@@ -325,6 +365,7 @@ public class MatchDataBuilder : DataBuilder
         return target;
     }
 
+    /// <summary>Maps the submitted cancel form to the cancel request of the service.</summary>
     public MatchCancelRequestData
         MatchCancelToRequestData(
             Guid matchId,
@@ -343,6 +384,7 @@ public class MatchDataBuilder : DataBuilder
         return result;
     }
 
+    /// <summary>Maps the attendance data of a match to the attendance form.</summary>
     public MatchAttendanceViewModel
         AttendanceToViewModel(AttendanceResponseModel source)
     {
@@ -357,6 +399,9 @@ public class MatchDataBuilder : DataBuilder
         return AttendanceApplyDisplayData(result, source);
     }
 
+    /// <summary>
+    /// Maps a player to a row of the attendance form, marked as attended by default.
+    /// </summary>
     public MatchAttendanceInputModel
         AttendancePlayerToViewModel(AttendancePlayerResponseModel source)
     {
@@ -371,6 +416,10 @@ public class MatchDataBuilder : DataBuilder
         return result;
     }
 
+    /// <summary>
+    /// Fills the read-only part of the attendance form (match and player details) from the service
+    /// data, so that a posted form can be shown again.
+    /// </summary>
     public MatchAttendanceViewModel
         AttendanceApplyDisplayData(
             MatchAttendanceViewModel target,
@@ -394,6 +443,7 @@ public class MatchDataBuilder : DataBuilder
         return target;
     }
 
+    /// <summary>Maps the submitted attendance form to the request of the service.</summary>
     public AttendanceRequestData
         AttendanceToRequestData(
             Guid matchId,
@@ -420,6 +470,10 @@ public class MatchDataBuilder : DataBuilder
 
 
 
+    /// <summary>
+    /// Adds the sport, court and venue options to a create form so that a posted form can be shown
+    /// again.
+    /// </summary>
     public MatchCreateInputModel
         EmbedOptionsToViewModel(
             MatchCreateInputModel target,
@@ -441,6 +495,9 @@ public class MatchDataBuilder : DataBuilder
     }
 
 
+    /// <summary>
+    /// Creates an empty create form that contains the sport, court and venue options.
+    /// </summary>
     public MatchCreateInputModel
         ToViewModel(
             MatchOptionsResponseModel options)
@@ -464,6 +521,7 @@ public class MatchDataBuilder : DataBuilder
 
 
 
+    /// <summary>Maps the submitted create form to the create request of the service.</summary>
     public MatchCreateRequestData
         MatchCreateInputToRequestData(
             Guid organiserId,

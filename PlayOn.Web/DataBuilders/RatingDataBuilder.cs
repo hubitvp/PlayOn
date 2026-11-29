@@ -4,8 +4,12 @@ using PlayOn.Web.ViewModels.Ratings;
 
 namespace PlayOn.Web.DataBuilders;
 
+/// <summary>Maps between the rating form view models and the rating service models.</summary>
 public class RatingDataBuilder : DataBuilder
 {
+    /// <summary>
+    /// Maps the data of the rating form to its view model, with one row for every player to rate.
+    /// </summary>
     public RatingFormViewModel
         RatingFormToViewModel(RatingFormResponseModel source)
     {
@@ -21,6 +25,7 @@ public class RatingDataBuilder : DataBuilder
         return result;
     }
 
+    /// <summary>Maps a player that can be rated to an input row of the rating form.</summary>
     public RatingPlayerInputModel
         RatingPlayerToViewModel(RatingPlayerResponseModel source)
     {
@@ -58,6 +63,9 @@ public class RatingDataBuilder : DataBuilder
         return target;
     }
 
+    /// <summary>
+    /// Maps the submitted rating form to the service request. Players without a score are left out.
+    /// </summary>
     public RatingRequestData
         RatingFormToRequestData(
             Guid raterId,

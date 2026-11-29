@@ -8,11 +8,17 @@ using PlayOn.Web.ViewModels;
 
 namespace PlayOn.Web.Controllers
 {
+    /// <summary>
+    /// Lists the notifications of the current user and lets them mark notifications as read.
+    /// </summary>
     public class NotificationsController : BaseController
     {
         private readonly INotificationService notificationService;
         private readonly NotificationDataBuilder notificationDataBuilder;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="NotificationsController"/> class.
+        /// </summary>
         public NotificationsController(
             INotificationService notificationService,
             NotificationDataBuilder notificationDataBuilder,
@@ -23,6 +29,7 @@ namespace PlayOn.Web.Controllers
             this.notificationDataBuilder = notificationDataBuilder;
         }
 
+        /// <summary>Shows one page of the notifications of the current user.</summary>
         [HttpGet]
         public async Task<IActionResult> Index([FromQuery] PageInputModel pageInputModel)
         {
@@ -53,6 +60,10 @@ namespace PlayOn.Web.Controllers
             return View(viewModel);
         }
 
+        /// <summary>
+        /// Marks a notification as read and redirects to the related match, or back to the list
+        /// when the notification has no match.
+        /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Read(Guid id)
@@ -73,6 +84,9 @@ namespace PlayOn.Web.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        /// <summary>
+        /// Marks all notifications of the current user as read and redirects to the list.
+        /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ReadAll()
@@ -88,6 +102,9 @@ namespace PlayOn.Web.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        /// <summary>
+        /// Rebuilds the notification list view after the paging input failed validation.
+        /// </summary>
         private async Task<IActionResult> ReturnInvalidIndexViewAsync(PageInputModel pageInputModel)
         {
             var userId = GetUserId();

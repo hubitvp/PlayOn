@@ -6,11 +6,17 @@ using PlayOn.Web.ViewModels.Admin;
 
 namespace PlayOn.Web.DataBuilders;
 
+/// <summary>
+/// Maps between the venue administration view models and the venue administration service models.
+/// </summary>
 public class AdminVenueDataBuilder : AdminDataBuilder
 {
     private readonly IDisplayFormatter displayFormatter;
     private readonly TimeProvider timeProvider;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="AdminVenueDataBuilder"/> class.
+    /// </summary>
     public AdminVenueDataBuilder(
         IDisplayFormatter displayFormatter,
         TimeProvider timeProvider)
@@ -19,6 +25,7 @@ public class AdminVenueDataBuilder : AdminDataBuilder
         this.timeProvider = timeProvider;
     }
 
+    /// <summary>Maps the venue search filter to the query request of the service.</summary>
     public AdminVenueQueryRequestData
         VenueQueryToRequestData(AdminVenueSearchInputModel input)
     {
@@ -31,6 +38,9 @@ public class AdminVenueDataBuilder : AdminDataBuilder
         return result;
     }
 
+    /// <summary>
+    /// Maps a page of venue slots and the search filter to the venue list view model.
+    /// </summary>
     public AdminVenueListViewModel
         VenueListToViewModel(
             PageResult<AdminVenueResponseModel> servicePage,
@@ -49,6 +59,9 @@ public class AdminVenueDataBuilder : AdminDataBuilder
         return result;
     }
 
+    /// <summary>
+    /// Maps a venue slot to a list row, with formatted date, start time and opening hours.
+    /// </summary>
     public AdminVenueItemViewModel
         VenueToViewModel(AdminVenueResponseModel source)
     {
@@ -69,6 +82,10 @@ public class AdminVenueDataBuilder : AdminDataBuilder
         return result;
     }
 
+    /// <summary>
+    /// Creates the form for a new venue slot, prefilled with tomorrow's date (by the application
+    /// clock), opening hours of 08:00 to 22:00 and a start time of 18:00.
+    /// </summary>
     public AdminVenueFormViewModel
         NewVenueForm()
     {
@@ -85,6 +102,7 @@ public class AdminVenueDataBuilder : AdminDataBuilder
         return result;
     }
 
+    /// <summary>Maps a venue slot to the edit form.</summary>
     public AdminVenueFormViewModel
         VenueToFormViewModel(AdminVenueEditResponseModel source)
     {
@@ -106,6 +124,7 @@ public class AdminVenueDataBuilder : AdminDataBuilder
         return result;
     }
 
+    /// <summary>Maps the submitted venue form to the create request of the service.</summary>
     public AdminVenueCreateRequestData
         VenueFormToCreateRequestData(AdminVenueFormViewModel source)
     {
@@ -116,6 +135,7 @@ public class AdminVenueDataBuilder : AdminDataBuilder
         return result;
     }
 
+    /// <summary>Maps the submitted venue form to the update request of the service.</summary>
     public AdminVenueUpdateRequestData
         VenueFormToUpdateRequestData(Guid venueId, AdminVenueFormViewModel source)
     {
@@ -129,6 +149,7 @@ public class AdminVenueDataBuilder : AdminDataBuilder
         return result;
     }
 
+    /// <summary>Copies the fields of the venue form to a create or update request.</summary>
     private static void CopyForm(AdminVenueFormViewModel source, AdminVenueRequestDataBase target)
     {
         target.Name = source.Name;

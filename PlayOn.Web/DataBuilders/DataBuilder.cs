@@ -5,8 +5,16 @@ using System.Collections.Immutable;
 
 namespace PlayOn.Web.DataBuilders
 {
+    /// <summary>
+    /// Base class of the data builders, the classes that map between view models and the request
+    /// and response models of the services. Provides the paging and error mapping shared by all of
+    /// them.
+    /// </summary>
     public abstract class DataBuilder
     {
+        /// <summary>
+        /// Maps the paging input of the query string to the paging request sent to a service.
+        /// </summary>
         public virtual PageRequestData PageInputToPageRequestData(PageInputModel source)
         {
             var result = new PageRequestData
@@ -17,6 +25,7 @@ namespace PlayOn.Web.DataBuilders
             return result;
         }
 
+        /// <summary>Maps the paging information of a service result to its view model.</summary>
         public PageInfoViewModel PageInfoToViewModel(PageInfo source)
         {
             var target = new PageInfoViewModel
@@ -31,6 +40,10 @@ namespace PlayOn.Web.DataBuilders
         }
 
 
+        /// <summary>
+        /// Maps a page of service results to a page view model, converting every item with the
+        /// given mapper.
+        /// </summary>
         public PageResultViewModel<TPageItemTarget>
             PageResultToViewModel<TPageItemSource, TPageItemTarget>(
                 PageResult<TPageItemSource> source, Func<TPageItemSource, TPageItemTarget> mapper)
@@ -46,6 +59,11 @@ namespace PlayOn.Web.DataBuilders
             return target;
         }
 
+        /// <summary>
+        /// Maps a failed <c>ServiceStatus</c> to the error view model (HTTP code, title and
+        /// message) shown to the user. Throws <see cref="InvalidOperationException"/> for
+        /// <c>Success</c>.
+        /// </summary>
         public virtual ErrorViewModel ServiceStatusToErrorViewModel(ServiceStatus status) => status switch
         {
             ServiceStatus.Forbidden => new ErrorViewModel

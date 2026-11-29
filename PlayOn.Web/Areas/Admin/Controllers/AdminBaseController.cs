@@ -6,10 +6,18 @@ using System.Security.Claims;
 
 namespace PlayOn.Web.Areas.Admin.Controllers
 {
+    /// <summary>
+    /// Base class of the Administration area controllers. Restricted to users in the Administrator
+    /// role.
+    /// </summary>
     [Area("Admin")]
     [Authorize(Roles = RoleNames.Administrator)]
     public abstract class AdminBaseController : Controller
     {
+        /// <summary>
+        /// Gets the id of the current administrator, or <see cref="Guid.Empty"/> when it cannot be
+        /// determined.
+        /// </summary>
         protected Guid GetUserId()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -17,6 +25,10 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             return Guid.TryParse(userId, out var parsed) ? parsed : Guid.Empty;
         }
 
+        /// <summary>
+        /// Copies the validation errors returned by a service into <c>ModelState</c>. Errors
+        /// without a member name are added at model level.
+        /// </summary>
         protected void AddServiceErrors(IEnumerable<ValidationResult> errors)
         {
             foreach (var error in errors)

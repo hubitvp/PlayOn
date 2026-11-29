@@ -6,8 +6,12 @@ using PlayOn.Web.ViewModels.Admin;
 
 namespace PlayOn.Web.DataBuilders;
 
+/// <summary>
+/// Maps between the sport administration view models and the sport administration service models.
+/// </summary>
 public class AdminSportDataBuilder : AdminDataBuilder
 {
+    /// <summary>Maps the sport search filter to the query request of the service.</summary>
     public AdminSportQueryRequestData
         SportQueryToRequestData(AdminSportSearchInputModel input)
     {
@@ -19,6 +23,7 @@ public class AdminSportDataBuilder : AdminDataBuilder
         return result;
     }
 
+    /// <summary>Maps a page of sports and the search filter to the sport list view model.</summary>
     public AdminSportListViewModel
         SportListToViewModel(
             PageResult<AdminSportResponseModel> servicePage,
@@ -36,6 +41,10 @@ public class AdminSportDataBuilder : AdminDataBuilder
         return result;
     }
 
+    /// <summary>
+    /// Maps a sport to a list row. A sport can only be deleted when it has no courts, matches or
+    /// player preferences.
+    /// </summary>
     public AdminSportItemViewModel
         SportToViewModel(AdminSportResponseModel source)
     {
@@ -57,6 +66,7 @@ public class AdminSportDataBuilder : AdminDataBuilder
         return result;
     }
 
+    /// <summary>Maps a sport to the edit form.</summary>
     public AdminSportFormViewModel
         SportToFormViewModel(AdminSportEditResponseModel source)
     {
@@ -72,6 +82,7 @@ public class AdminSportDataBuilder : AdminDataBuilder
         return result;
     }
 
+    /// <summary>Maps the submitted sport form to the create request of the service.</summary>
     public AdminSportCreateRequestData
         SportFormToCreateRequestData(AdminSportFormViewModel source)
     {
@@ -86,6 +97,7 @@ public class AdminSportDataBuilder : AdminDataBuilder
         return result;
     }
 
+    /// <summary>Maps the submitted sport form to the update request of the service.</summary>
     public AdminSportUpdateRequestData
         SportFormToUpdateRequestData(Guid sportId, AdminSportFormViewModel source)
     {

@@ -8,11 +8,17 @@ using PlayOn.Web.ViewModels.Players;
 
 namespace PlayOn.Web.Controllers
 {
+    /// <summary>
+    /// Player profiles: shows the profile of any player and lets signed-in players edit their own.
+    /// </summary>
     public class PlayersController : BaseController
     {
         private readonly IPlayerService playerService;
         private readonly PlayerDataBuilder playerDataBuilder;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PlayersController"/> class.
+        /// </summary>
         public PlayersController(
             IPlayerService playerService,
             PlayerDataBuilder playerDataBuilder,
@@ -23,6 +29,7 @@ namespace PlayOn.Web.Controllers
             this.playerDataBuilder = playerDataBuilder;
         }
 
+        /// <summary>Shows the profile of the player with the given id.</summary>
         [HttpGet]
         public async Task<IActionResult> Details(Guid id)
         {
@@ -48,6 +55,7 @@ namespace PlayOn.Web.Controllers
             return View(viewModel);
         }
 
+        /// <summary>Shows the form for editing the profile of the current user.</summary>
         [HttpGet]
         public async Task<IActionResult> Edit()
         {
@@ -66,6 +74,9 @@ namespace PlayOn.Web.Controllers
             return View(viewModel);
         }
 
+        /// <summary>
+        /// Saves the profile of the current user and redirects to the profile page.
+        /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(ProfileEditViewModel model)
@@ -97,6 +108,10 @@ namespace PlayOn.Web.Controllers
             return RedirectToAction(nameof(Details), new { id = GetUserId() });
         }
 
+        /// <summary>
+        /// Redisplays the profile form with the submitted values after reloading its read-only
+        /// display data.
+        /// </summary>
         private async Task<IActionResult> ReturnInvalidEditViewAsync(ProfileEditViewModel model)
         {
             var response = await playerService.GetForEditAsync(GetUserId());

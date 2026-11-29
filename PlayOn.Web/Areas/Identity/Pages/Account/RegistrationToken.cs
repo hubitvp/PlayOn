@@ -16,12 +16,20 @@ public static class RegistrationTokenProtector
     private const string Purpose = "PlayOn.Registration.v1";
     private static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(30);
 
+    /// <summary>
+    /// Serializes and encrypts the pending registration into a token that stays valid for 30
+    /// minutes.
+    /// </summary>
     public static string Protect(IDataProtectionProvider provider, PendingRegistration pending)
     {
         var protector = provider.CreateProtector(Purpose).ToTimeLimitedDataProtector();
         return protector.Protect(JsonSerializer.Serialize(pending), Lifetime);
     }
 
+    /// <summary>
+    /// Decrypts a token created by <see cref="Protect"/>. Returns <c>null</c> when the token is
+    /// empty, tampered with, malformed or expired.
+    /// </summary>
     public static PendingRegistration? Unprotect(IDataProtectionProvider provider, string? token)
     {
         if (string.IsNullOrWhiteSpace(token))

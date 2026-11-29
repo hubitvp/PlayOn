@@ -1,6 +1,7 @@
 ﻿namespace PlayOn.Web.Clock
 {
 
+    /// <summary>Determines how <see cref="AppTimeProvider"/> produces the current time.</summary>
     public enum ClockMode
     {
         /// <summary>Real time.</summary>

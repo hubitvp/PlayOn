@@ -8,8 +8,14 @@ using PlayOn.Web.Extensions;
 
 namespace PlayOn.Web
 {
+    /// <summary>Entry point and composition root of the PlayOn web application.</summary>
     public class Program
     {
+        /// <summary>
+        /// Configures the database, Identity, MVC and cookie settings and the application services,
+        /// applies pending migrations, builds the request pipeline with its routes and runs the
+        /// application.
+        /// </summary>
         public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
@@ -114,10 +120,6 @@ namespace PlayOn.Web
             }
 
             app.UseHttpsRedirection();
-
-            //app.UseStatusCodePagesWithReExecute(
-            //    "/Error/Index",
-            //    "?statusCode={0}");
 
             app.UseRouting();
 

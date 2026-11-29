@@ -7,27 +7,20 @@ using PlayOn.Web.ViewModels.Venue;
 
 namespace PlayOn.Web.DataBuilders;
 
+/// <summary>Maps between the public venue list view models and the venue service models.</summary>
 public class VenueDataBuilder : DataBuilder
 {
     private readonly IDisplayFormatter displayFormatter;
 
+    /// <summary>Initializes a new instance of the <see cref="VenueDataBuilder"/> class.</summary>
     public VenueDataBuilder(IDisplayFormatter displayFormatter)
     {
         this.displayFormatter = displayFormatter;
     }
 
-    //public VenueQueryRequestData
-    //    VenueQueryToRequestData(int page)
-    //{
-    //    var result = new VenueQueryRequestData
-    //    {
-    //        Page = page,
-    //        PageSize = DefaultPageSize
-    //    };
 
-    //    return result;
-    //}
 
+    /// <summary>Maps a page of venues to the venue list view model.</summary>
     public VenueViewModel
         VenueListToViewModel(
             PageResult<VenueResponseModel> servicePage,
@@ -44,6 +37,7 @@ public class VenueDataBuilder : DataBuilder
         return result;
     }
 
+    /// <summary>Maps a venue slot to its view model, with formatted date and times.</summary>
     public VenueViewModelData
         VenueToViewModel(VenueResponseModel source)
     {
@@ -66,6 +60,9 @@ public class VenueDataBuilder : DataBuilder
         return result;
     }
 
+    /// <summary>
+    /// Maps a court of a venue to its view model, with its sport icon and formatted hourly price.
+    /// </summary>
     public VenueCourtViewModel
         CourtToViewModel(VenueCourtResponseModel source)
     {

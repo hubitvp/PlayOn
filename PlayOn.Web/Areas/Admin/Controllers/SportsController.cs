@@ -7,11 +7,15 @@ using PlayOn.Web.ViewModels.Admin;
 
 namespace PlayOn.Web.Areas.Admin.Controllers
 {
+    /// <summary>Administration of the sports the site offers.</summary>
     public class SportsController : AdminBaseController
     {
         private readonly IAdminSportService sportService;
         private readonly AdminSportDataBuilder sportDataBuilder;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SportsController"/> class.
+        /// </summary>
         public SportsController(
             IAdminSportService sportService,
             AdminSportDataBuilder sportDataBuilder)
@@ -20,6 +24,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             this.sportDataBuilder = sportDataBuilder;
         }
 
+        /// <summary>Shows one page of sports that match the search filter.</summary>
         [HttpGet]
         public async Task<IActionResult>
             Index(
@@ -54,12 +59,14 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             return View(viewModel);
         }
 
+        /// <summary>Shows the form for creating a sport.</summary>
         [HttpGet]
         public IActionResult Create()
         {
             return View(new AdminSportFormViewModel());
         }
 
+        /// <summary>Creates a sport and redirects to the list.</summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(AdminSportFormViewModel model)
@@ -90,6 +97,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        /// <summary>Shows the form for editing a sport.</summary>
         [HttpGet]
         public async Task<IActionResult> Edit(Guid id)
         {
@@ -112,6 +120,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             return View(viewModel);
         }
 
+        /// <summary>Saves the changes to a sport and redirects to the list.</summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(Guid id, AdminSportFormViewModel model)
@@ -150,6 +159,9 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        /// <summary>
+        /// Deletes a sport. The list only offers deletion for sports that are not in use.
+        /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(Guid id)
@@ -173,6 +185,9 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        /// <summary>
+        /// Rebuilds the sport list view after the search filter failed validation.
+        /// </summary>
         private async Task<IActionResult>
             ReturnInvalidIndexViewAsync(
                 AdminSportSearchInputModel input)

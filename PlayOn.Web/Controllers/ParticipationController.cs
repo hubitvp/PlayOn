@@ -9,11 +9,17 @@ using PlayOn.Web.ViewModels;
 
 namespace PlayOn.Web.Controllers
 {
+    /// <summary>
+    /// Lets players join and leave matches and lists the matches of the current user.
+    /// </summary>
     public class ParticipationController : BaseController
     {
         private readonly IParticipationService participationService;
         private readonly ParticipationDataBuilder participationDataBuilder;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ParticipationController"/> class.
+        /// </summary>
         public ParticipationController(
             IParticipationService participationService,
             ParticipationDataBuilder participationDataBuilder,
@@ -24,6 +30,10 @@ namespace PlayOn.Web.Controllers
             this.participationDataBuilder = participationDataBuilder;
         }
 
+        /// <summary>
+        /// Shows the matches of the current user on the selected tab. An undefined tab value falls
+        /// back to the Upcoming tab.
+        /// </summary>
         [HttpGet]
         public async Task<IActionResult>
             Mine(
@@ -67,6 +77,10 @@ namespace PlayOn.Web.Controllers
             return View(viewModel);
         }
 
+        /// <summary>
+        /// Joins the current user to the match (or to its waiting list when it is full) and
+        /// redirects to the match details page with a status message.
+        /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult>
@@ -91,6 +105,10 @@ namespace PlayOn.Web.Controllers
             return RedirectToAction("Details", "Matches", new { id, slug });
         }
 
+        /// <summary>
+        /// Removes the current user from the match. Redirects to <c>returnUrl</c> when it is a
+        /// local URL, otherwise to the match details page.
+        /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult>
@@ -121,6 +139,9 @@ namespace PlayOn.Web.Controllers
             return RedirectToAction("Details", "Matches", new { id, slug });
         }
 
+        /// <summary>
+        /// Rebuilds the "my matches" view after the paging input failed validation.
+        /// </summary>
         private async Task<IActionResult> ReturnInvalidMineViewAsync(
             PageInputModel pageInputModel,
             MyMatchesTab tab)

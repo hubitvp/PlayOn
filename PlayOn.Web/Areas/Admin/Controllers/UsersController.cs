@@ -7,11 +7,15 @@ using PlayOn.Web.ViewModels.Admin;
 
 namespace PlayOn.Web.Areas.Admin.Controllers
 {
+    /// <summary>Administration of user accounts: activation and administrator rights.</summary>
     public class UsersController : AdminBaseController
     {
         private readonly IAdminUserService userService;
         private readonly AdminUserDataBuilder userDataBuilder;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="UsersController"/> class.
+        /// </summary>
         public UsersController(
             IAdminUserService userService,
             AdminUserDataBuilder userDataBuilder)
@@ -20,6 +24,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             this.userDataBuilder = userDataBuilder;
         }
 
+        /// <summary>Shows one page of users that match the search filter.</summary>
         [HttpGet]
         public async Task<IActionResult>
             Index(
@@ -54,6 +59,10 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             return View(viewModel);
         }
 
+        /// <summary>
+        /// Activates or deactivates a user account and returns to the list with the same filter and
+        /// page. The id of the acting administrator is passed to the service.
+        /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult>
@@ -86,6 +95,10 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             return RedirectToAction(nameof(Index), new { filter.Search, filter.Status, page = pageInputModel.PageNumber });
         }
 
+        /// <summary>
+        /// Grants or removes the administrator role of a user and returns to the list with the same
+        /// filter and page. The id of the acting administrator is passed to the service.
+        /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult>
@@ -119,6 +132,9 @@ namespace PlayOn.Web.Areas.Admin.Controllers
 
         }
 
+        /// <summary>
+        /// Rebuilds the user list view after the search filter failed validation.
+        /// </summary>
         private async Task<IActionResult>
             ReturnInvalidIndexViewAsync(AdminUserSearchInputModel input)
         {

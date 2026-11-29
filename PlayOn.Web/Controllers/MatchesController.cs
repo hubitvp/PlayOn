@@ -12,6 +12,9 @@ using PlayOn.Web.ViewModels.Match;
 
 namespace PlayOn.Web.Controllers
 {
+    /// <summary>
+    /// Browsing, creating, editing and cancelling matches, and recording who attended them.
+    /// </summary>
     public class MatchesController : BaseController
     {
         private readonly IMatchService matchService;
@@ -19,6 +22,9 @@ namespace PlayOn.Web.Controllers
         private readonly IAttendanceService attendanceService;
         private readonly MatchDataBuilder matchDataBuilder;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="MatchesController"/> class.
+        /// </summary>
         public MatchesController(
             IMatchService matchService,
             ISportService sportService,
@@ -33,6 +39,10 @@ namespace PlayOn.Web.Controllers
             this.matchDataBuilder = matchDataBuilder;
         }
 
+        /// <summary>
+        /// Searches and lists matches. When the filter is invalid an empty result is shown together
+        /// with the filter options.
+        /// </summary>
         [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult>
@@ -72,6 +82,10 @@ namespace PlayOn.Web.Controllers
             return View(viewModel);
         }
 
+        /// <summary>
+        /// Shows the details of a match. Redirects to the canonical URL when the slug is missing or
+        /// outdated.
+        /// </summary>
         [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult>
@@ -106,6 +120,10 @@ namespace PlayOn.Web.Controllers
             return View(viewModel);
         }
 
+        /// <summary>
+        /// Shows the form for editing a match. The service checks that the current user may manage
+        /// the match.
+        /// </summary>
         [HttpGet]
         public async Task<IActionResult> Edit(Guid id)
         {
@@ -124,6 +142,7 @@ namespace PlayOn.Web.Controllers
             return View(viewModel);
         }
 
+        /// <summary>Saves the changes to a match and redirects to its details page.</summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(Guid id, MatchEditViewModel model)
@@ -159,6 +178,7 @@ namespace PlayOn.Web.Controllers
                 new { id = model.MatchId, slug = Slug.Create(model.Title) });
         }
 
+        /// <summary>Shows the form for creating a match.</summary>
         [HttpGet]
         public async Task<IActionResult> Create()
         {
@@ -176,6 +196,9 @@ namespace PlayOn.Web.Controllers
             return View(viewModel);
         }
 
+        /// <summary>
+        /// Creates a match organised by the current user and redirects to its details page.
+        /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(MatchCreateInputModel model)
@@ -209,6 +232,7 @@ namespace PlayOn.Web.Controllers
                 new { id = serviceResponse.ResponseData, slug = Slug.Create(model.Title) });
         }
 
+        /// <summary>Shows the confirmation form for cancelling a match.</summary>
         [HttpGet]
         public async Task<IActionResult> Cancel(Guid id)
         {
@@ -227,6 +251,10 @@ namespace PlayOn.Web.Controllers
             return View(viewModel);
         }
 
+        /// <summary>
+        /// Cancels the match with the given reason, notifies the players and redirects to the match
+        /// details page.
+        /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult>
@@ -263,6 +291,7 @@ namespace PlayOn.Web.Controllers
             return RedirectToAction(nameof(Details), new { id = model.MatchId });
         }
 
+        /// <summary>Shows the form for recording which players attended the match.</summary>
         [HttpGet]
         public async Task<IActionResult> Attendance(Guid id)
         {
@@ -281,6 +310,10 @@ namespace PlayOn.Web.Controllers
             return View(viewModel);
         }
 
+        /// <summary>
+        /// Saves the attendance of the match, which makes it possible for the players to rate each
+        /// other.
+        /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult>
@@ -317,6 +350,10 @@ namespace PlayOn.Web.Controllers
             return RedirectToAction(nameof(Details), new { id = model.MatchId });
         }
 
+        /// <summary>
+        /// Redisplays the edit form with the submitted values after reloading its read-only display
+        /// data.
+        /// </summary>
         private async Task<IActionResult> ReturnInvalidEditViewAsync(MatchEditViewModel model)
         {
             var displayData = await matchService.GetEditDisplayDataAsync(model.MatchId, GetUserId(), IsAdmin());
@@ -332,6 +369,10 @@ namespace PlayOn.Web.Controllers
             return View(model);
         }
 
+        /// <summary>
+        /// Redisplays the create form with the submitted values and the sport, court and venue
+        /// options.
+        /// </summary>
         private async Task<IActionResult> ReturnInvalidCreateViewAsync(MatchCreateInputModel model)
         {
             var optionsResponse = await matchService.GetOptionsAsync(null);
@@ -347,6 +388,10 @@ namespace PlayOn.Web.Controllers
             return View(model);
         }
 
+        /// <summary>
+        /// Redisplays the cancel form with the submitted values after reloading its read-only
+        /// display data.
+        /// </summary>
         private async Task<IActionResult> ReturnInvalidCancelViewAsync(MatchCancelViewModel model)
         {
             var cancelData = await matchService.GetForCancelAsync(model.MatchId, GetUserId(), IsAdmin());
@@ -362,6 +407,10 @@ namespace PlayOn.Web.Controllers
             return View(model);
         }
 
+        /// <summary>
+        /// Redisplays the attendance form with the submitted values after reloading its read-only
+        /// display data.
+        /// </summary>
         private async Task<IActionResult> ReturnInvalidAttendanceViewAsync(MatchAttendanceViewModel model)
         {
             var attendanceData = await attendanceService.GetAsync(model.MatchId, GetUserId(), IsAdmin());

@@ -5,10 +5,16 @@ using PlayOn.Web.ViewModels.Notifications;
 
 namespace PlayOn.Web.DataBuilders
 {
+    /// <summary>
+    /// Maps between the notification view models and the notification service models.
+    /// </summary>
     public class NotificationDataBuilder : DataBuilder
     {
         private readonly IDisplayFormatter displayFormatter;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="NotificationDataBuilder"/> class.
+        /// </summary>
         public NotificationDataBuilder(
             IDisplayFormatter displayFormatter)
         {
@@ -16,6 +22,9 @@ namespace PlayOn.Web.DataBuilders
         }
 
 
+        /// <summary>
+        /// Maps a page of notifications and the unread count to the list view model.
+        /// </summary>
         public NotificationListViewModel
             NotificationListToViewModel(
                 NotificationResponseModel source)
@@ -32,6 +41,10 @@ namespace PlayOn.Web.DataBuilders
         }
 
 
+        /// <summary>
+        /// Maps a notification to its view model, with a formatted creation time and an icon that
+        /// fits its type.
+        /// </summary>
         public NotificationViewModel
             NotificationToViewModel(
                 NotificationResponseModelData source)

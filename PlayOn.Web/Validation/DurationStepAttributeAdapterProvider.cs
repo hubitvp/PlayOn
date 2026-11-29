@@ -6,12 +6,20 @@ using System.ComponentModel.DataAnnotations;
 
 namespace PlayOn.Web.Validation
 {
+    /// <summary>
+    /// Supplies <see cref="DurationStepAttributeAdapter"/> for <see cref="DurationStepAttribute"/>
+    /// and defers to the default provider for every other validation attribute.
+    /// </summary>
     public sealed class DurationStepAttributeAdapterProvider
         : IValidationAttributeAdapterProvider
     {
         private readonly IValidationAttributeAdapterProvider defaultProvider =
             new ValidationAttributeAdapterProvider();
 
+        /// <summary>
+        /// Returns the client-side validation adapter for the given attribute, or <c>null</c> when
+        /// the attribute has no adapter.
+        /// </summary>
         public IAttributeAdapter? GetAttributeAdapter(
             ValidationAttribute attribute,
             IStringLocalizer? stringLocalizer)

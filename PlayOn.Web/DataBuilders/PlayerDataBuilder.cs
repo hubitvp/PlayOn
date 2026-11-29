@@ -6,8 +6,12 @@ using System.Globalization;
 
 namespace PlayOn.Web.DataBuilders;
 
+/// <summary>Maps between the player profile view models and the player service models.</summary>
 public class PlayerDataBuilder : DataBuilder
 {
+    /// <summary>
+    /// Maps a player profile to its view model, including skills and recent ratings.
+    /// </summary>
     public PlayerProfileViewModel
         PlayerProfileToViewModel(
             PlayerProfileResponseModel source)
@@ -36,6 +40,9 @@ public class PlayerDataBuilder : DataBuilder
         return result;
     }
 
+    /// <summary>
+    /// Maps a skill of a player to its view model, with the CSS class of the sport icon.
+    /// </summary>
     public PlayerSkillViewModel
         PlayerSkillToViewModel(PlayerSkillResponseModel source)
     {
@@ -49,6 +56,7 @@ public class PlayerDataBuilder : DataBuilder
         return result;
     }
 
+    /// <summary>Maps a rating received by a player to its view model.</summary>
     public PlayerRatingViewModel
         PlayerRatingToViewModel(PlayerRatingResponseModel source)
     {
@@ -63,6 +71,7 @@ public class PlayerDataBuilder : DataBuilder
         return result;
     }
 
+    /// <summary>Maps the editable profile data to the profile edit form.</summary>
     public ProfileEditViewModel
         PlayerEditToViewModel(PlayerEditResponseModel source)
     {
@@ -78,6 +87,7 @@ public class PlayerDataBuilder : DataBuilder
         return result;
     }
 
+    /// <summary>Maps a skill option to an input row of the profile edit form.</summary>
     public PlayerSkillInputModel
         PlayerSkillOptionToViewModel(PlayerSkillOptionResponseModel source)
     {
@@ -112,6 +122,7 @@ public class PlayerDataBuilder : DataBuilder
         return target;
     }
 
+    /// <summary>Maps the submitted profile form to the update request of the service.</summary>
     public PlayerUpdateRequestData
         PlayerEditToRequestData(
             Guid userId,

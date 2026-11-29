@@ -10,11 +10,15 @@ using PlayOn.Web.ViewModels.Home;
 
 namespace PlayOn.Web.Controllers
 {
+    /// <summary>
+    /// Serves the home page, which lists matches filtered by sport, city and start date.
+    /// </summary>
     public class HomeController : BaseController
     {
         private readonly IHomeService homeService;
         private readonly HomeDataBuilder homeDataBuilder;
 
+        /// <summary>Initializes a new instance of the <see cref="HomeController"/> class.</summary>
         public HomeController(
             IHomeService homeService,
             HomeDataBuilder homeDataBuilder,
@@ -25,6 +29,11 @@ namespace PlayOn.Web.Controllers
             this.homeDataBuilder = homeDataBuilder;
         }
 
+        /// <summary>
+        /// Shows the home page with the matches that fit the search filter. Redisplays the form
+        /// with errors when the input is invalid and shows the error page for other service
+        /// failures.
+        /// </summary>
         [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult>
@@ -62,6 +71,7 @@ namespace PlayOn.Web.Controllers
             return View(viewModel);
         }
 
+        /// <summary>Shows the privacy policy page.</summary>
         [AllowAnonymous]
         [HttpGet]
         public IActionResult Privacy()
@@ -69,6 +79,10 @@ namespace PlayOn.Web.Controllers
             return View();
         }
 
+        /// <summary>
+        /// Redisplays the home page with the submitted filter and the sport options, without
+        /// results.
+        /// </summary>
         private async Task<IActionResult> ReturnInvalidIndexViewAsync(HomeViewModel model)
         {
             var sportOptionsServiceResponse = await homeService.GetSportOptionsAsync();

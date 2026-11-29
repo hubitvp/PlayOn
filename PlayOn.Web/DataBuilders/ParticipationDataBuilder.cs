@@ -9,16 +9,23 @@ using PlayOn.Web.ViewModels.Participation;
 
 namespace PlayOn.Web.DataBuilders;
 
+/// <summary>
+/// Maps between the participation view models and the participation service models.
+/// </summary>
 public class ParticipationDataBuilder : DataBuilder
 {
     private readonly IDisplayFormatter displayFormatter;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ParticipationDataBuilder"/> class.
+    /// </summary>
     public ParticipationDataBuilder(IDisplayFormatter displayFormatter)
     {
         this.displayFormatter = displayFormatter;
     }
 
 
+    /// <summary>Creates the request for joining or leaving a match.</summary>
     public ParticipationRequestData
         ParticipationToRequestData(
             Guid matchId,
@@ -33,6 +40,7 @@ public class ParticipationDataBuilder : DataBuilder
         return result;
     }
 
+    /// <summary>Creates the request for the matches of a user on the given tab.</summary>
     public MyMatchesRequestData
         MyMatchesToRequestData(
             Guid userId,
@@ -48,6 +56,7 @@ public class ParticipationDataBuilder : DataBuilder
     }
 
 
+    /// <summary>Maps a page of the user's matches to the view model of the given tab.</summary>
     public MyMatchesViewModel
         MyMatchesToViewModel(
             MyMatchesTab tab,
@@ -67,6 +76,10 @@ public class ParticipationDataBuilder : DataBuilder
         return result;
     }
 
+    /// <summary>
+    /// Maps one of the user's matches to its view model. Leaving is only offered on the Upcoming
+    /// and Waitlist tabs and never to the organiser.
+    /// </summary>
     public MyMatchViewModel
         MyMatchToViewModel(
             MyMatchesTab tab,
@@ -95,6 +108,10 @@ public class ParticipationDataBuilder : DataBuilder
         return result;
     }
 
+    /// <summary>
+    /// Builds the message shown after joining: waiting list position, match confirmed, or plain
+    /// joined.
+    /// </summary>
     public string JoinToMessage(JoinMatchResponseModel source)
     {
         if (source.Status == ParticipantStatus.Waitlisted)
@@ -107,6 +124,10 @@ public class ParticipationDataBuilder : DataBuilder
             : "You joined the match.";
     }
 
+    /// <summary>
+    /// Builds the message shown after leaving, which warns when a late cancellation counts as a
+    /// strike.
+    /// </summary>
     public string LeaveToMessage(LeaveMatchResponseModel source)
     {
         return source.IsLateCancel

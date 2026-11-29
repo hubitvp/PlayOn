@@ -5,9 +5,17 @@ using PlayOn.Web.ViewModels.Error;
 
 namespace PlayOn.Web.Controllers
 {
+    /// <summary>
+    /// Renders friendly error pages for HTTP status codes and unhandled exceptions. Open to
+    /// anonymous users.
+    /// </summary>
     [AllowAnonymous]
     public class ErrorController : Controller
     {
+        /// <summary>
+        /// Renders the error page for the given status code: 404 and 500 have dedicated views,
+        /// every other code uses the generic error view.
+        /// </summary>
         [HttpGet]
         [ResponseCache(
             Duration = 0,
@@ -27,6 +35,7 @@ namespace PlayOn.Web.Controllers
             };
         }
 
+        /// <summary>Fallback for unhandled exceptions. Renders the 500 error page.</summary>
         [HttpGet]
         [ResponseCache(
             Duration = 0,
@@ -37,6 +46,7 @@ namespace PlayOn.Web.Controllers
             return InternalServerError();
         }
 
+        /// <summary>Renders the 404 page with a 404 response status.</summary>
         private IActionResult NotFoundError()
         {
             Response.StatusCode = StatusCodes.Status404NotFound;
@@ -51,6 +61,7 @@ namespace PlayOn.Web.Controllers
             return View("NotFoundError404", model);
         }
 
+        /// <summary>Renders the 500 page with a 500 response status.</summary>
         private IActionResult InternalServerError()
         {
             Response.StatusCode =
@@ -66,6 +77,7 @@ namespace PlayOn.Web.Controllers
             return View("InternalError500", model);
         }
 
+        /// <summary>Renders the generic error page with the given response status code.</summary>
         private IActionResult OtherError(int statusCode)
         {
             Response.StatusCode = statusCode;

@@ -5,8 +5,12 @@ using PlayOn.Web.ViewModels.Admin;
 
 namespace PlayOn.Web.DataBuilders;
 
+/// <summary>
+/// Maps between the user administration view models and the user administration service models.
+/// </summary>
 public class AdminUserDataBuilder : AdminDataBuilder
 {
+    /// <summary>Maps the user search filter to the query request of the service.</summary>
     public AdminUserQueryRequestData
         UserQueryToRequestData(
             AdminUserSearchInputModel input)
@@ -20,6 +24,7 @@ public class AdminUserDataBuilder : AdminDataBuilder
         return result;
     }
 
+    /// <summary>Creates the request for activating or deactivating a user.</summary>
     public AdminUserStatusRequestData
         UserStatusToRequestData(Guid userId, Guid actorId, bool isActive)
     {
@@ -33,6 +38,7 @@ public class AdminUserDataBuilder : AdminDataBuilder
         return result;
     }
 
+    /// <summary>Creates the request for granting or removing the administrator role.</summary>
     public AdminUserRoleRequestData
         UserRoleToRequestData(Guid userId, Guid actorId, bool isAdministrator)
     {
@@ -46,6 +52,7 @@ public class AdminUserDataBuilder : AdminDataBuilder
         return result;
     }
 
+    /// <summary>Maps a page of users and the search filter to the user list view model.</summary>
     public AdminUserListViewModel
         UserListToViewModel(
             PageResult<AdminUserResponseModel> servicePage,
@@ -69,6 +76,10 @@ public class AdminUserDataBuilder : AdminDataBuilder
     }
 
 
+    /// <summary>
+    /// Maps a user to a list row. The row of the current user is marked, and a missing reliability
+    /// score is shown as a dash.
+    /// </summary>
     public AdminUserItemViewModel
         UserToViewModel(AdminUserResponseModel source, Guid currentUserId)
     {

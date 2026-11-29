@@ -10,16 +10,24 @@ using System.Globalization;
 
 namespace PlayOn.Web.DataBuilders
 {
+    /// <summary>Maps between the home page view models and the home service models.</summary>
     public class HomeDataBuilder : DataBuilder
     {
         private readonly IDisplayFormatter displayFormatter;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="HomeDataBuilder"/> class.
+        /// </summary>
         public HomeDataBuilder(
             IDisplayFormatter displayFormatter)
         {
             this.displayFormatter = displayFormatter;
         }
 
+        /// <summary>
+        /// Maps a sport option to a dropdown item, selecting it when it is the currently chosen
+        /// sport.
+        /// </summary>
         public SelectListItem
             HomeSportOptionsToSelectListItem(
                 HomeSportOptionsResponseModel source,
@@ -36,6 +44,10 @@ namespace PlayOn.Web.DataBuilders
         }
 
 
+        /// <summary>
+        /// Maps the home search form to a service request. An unparsable start date is treated as
+        /// no date.
+        /// </summary>
         public HomeSearchRequestData
             HomeSearchToRequestData(
                 HomeViewModel source)
@@ -57,6 +69,10 @@ namespace PlayOn.Web.DataBuilders
         }
 
 
+        /// <summary>
+        /// Maps a match of the home page to its card view model, with formatted start time and
+        /// price.
+        /// </summary>
         public HomeMatchCardViewModel
             HomeMatchCardToViewModel(
                 HomeMatchCardResponseModel source)
@@ -88,6 +104,10 @@ namespace PlayOn.Web.DataBuilders
 
 
 
+        /// <summary>
+        /// Fills the home view model with the sport options and the page of match cards from the
+        /// service response.
+        /// </summary>
         public HomeViewModel
             HomeToViewModel(
                 HomeViewModel model,

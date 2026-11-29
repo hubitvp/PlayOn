@@ -9,12 +9,16 @@ using PlayOn.Web.ViewModels;
 
 namespace PlayOn.Web.Controllers
 {
+    /// <summary>Public, paged list of the available venue slots.</summary>
     [AllowAnonymous]
     public class VenuesController : BaseController
     {
         private readonly IVenueService venueService;
         private readonly VenueDataBuilder venueDataBuilder;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="VenuesController"/> class.
+        /// </summary>
         public VenuesController(
             IVenueService venueService,
             VenueDataBuilder venueDataBuilder,
@@ -25,6 +29,7 @@ namespace PlayOn.Web.Controllers
             this.venueDataBuilder = venueDataBuilder;
         }
 
+        /// <summary>Shows one page of venues.</summary>
         [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult>
@@ -57,6 +62,9 @@ namespace PlayOn.Web.Controllers
             return View(viewModel);
         }
 
+        /// <summary>
+        /// Rebuilds the venue list view after the paging input failed validation.
+        /// </summary>
         private async Task<IActionResult> ReturnInvalidIndexViewAsync(PageInputModel pageInputModel)
         {
             var requestData = venueDataBuilder.PageInputToPageRequestData(pageInputModel);

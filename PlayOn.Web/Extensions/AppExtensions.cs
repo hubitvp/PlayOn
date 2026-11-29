@@ -10,8 +10,13 @@ using PlayOn.Web.Validation;
 
 namespace PlayOn.Web.Extensions
 {
+    /// <summary>Dependency injection registration helpers for the PlayOn web project.</summary>
     public static class AppExtensions
     {
+        /// <summary>
+        /// Registers the application's own services: the time provider, display formatter, generic
+        /// repository, validation adapter provider, business services and data builders.
+        /// </summary>
         public static IServiceCollection AddLocalResources(
             this IServiceCollection services,
             IConfiguration configuration,
@@ -47,7 +52,6 @@ namespace PlayOn.Web.Extensions
             services.AddScoped<IAdminVenueService, AdminVenueService>();
 
             services.AddScoped<MatchDataBuilder>();
-            services.AddScoped<SportDataBuilder>();
             services.AddScoped<HomeDataBuilder>();
             services.AddScoped<VenueDataBuilder>();
             services.AddScoped<ParticipationDataBuilder>();
@@ -65,6 +69,12 @@ namespace PlayOn.Web.Extensions
         }
 
 
+        /// <summary>
+        /// Registers <see cref="AppTimeProvider"/> as a singleton and binds
+        /// <see cref="ClockOptions"/> from the "Clock" configuration section. Outside the
+        /// Development environment the clock mode is forced to <see cref="ClockMode.System"/>, so a
+        /// fixed or shifted clock can never be used in production.
+        /// </summary>
         public static IServiceCollection AddAppTimeProvider(
             this IServiceCollection services,
             IConfiguration configuration,

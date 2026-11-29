@@ -2,6 +2,7 @@
 
 namespace PlayOn.Web.Extensions
 {
+    /// <summary>Extension methods for the <see cref="SportIcon"/> enum.</summary>
     public static class SportIconExtension
     {
 
@@ -19,6 +20,10 @@ namespace PlayOn.Web.Extensions
             [SportIcon.Baseball] = "fa-solid fa-baseball"
         };
 
+        /// <summary>
+        /// Maps a <see cref="SportIcon"/> to the Font Awesome CSS classes used to render it. Values
+        /// without a mapping fall back to the default trophy icon.
+        /// </summary>
         public static string ToCssClass(this SportIcon icon)
         {
             if (CssClasses.TryGetValue(icon, out var css))
