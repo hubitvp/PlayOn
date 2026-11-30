@@ -57,7 +57,7 @@ namespace PlayOn.Web.Controllers
                 if (optionsResponse.Status != ServiceStatus.Success)
                 {
                     var errorViewModel = matchDataBuilder.ServiceStatusToErrorViewModel(optionsResponse.Status);
-                    return View("Error", errorViewModel);
+                    return ErrorView(errorViewModel);
                 }
 
                 var emptyPage = PageResult<MatchCardResponseModel>.EmptyPage();
@@ -74,6 +74,13 @@ namespace PlayOn.Web.Controllers
 
             var serviceResponse = await matchService
                 .GetMainResponseModelAsync(searchRequestData, pageRequestData);
+
+            if (serviceResponse.Status != ServiceStatus.Success
+                && serviceResponse.Status != ServiceStatus.InvalidInput)
+            {
+                var errorViewModel = matchDataBuilder.ServiceStatusToErrorViewModel(serviceResponse.Status);
+                return ErrorView(errorViewModel);
+            }
 
             AddServiceErrors(serviceResponse.Errors);
 
@@ -102,7 +109,7 @@ namespace PlayOn.Web.Controllers
             if (!response.IsSuccess)
             {
                 var errorViewModel = matchDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             var canonicalSlug = Slug.Create(response.ResponseData.Title);
@@ -121,6 +128,34 @@ namespace PlayOn.Web.Controllers
         }
 
         /// <summary>
+        /// Returns the player counts and the roster of a match as an HTML fragment, which the
+        /// details page uses to refresh itself.
+        /// </summary>
+        [AllowAnonymous]
+        [HttpGet]
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public async Task<IActionResult> Roster(Guid id)
+        {
+            var response = await matchService
+                .GetDetailsAsync(
+                    id,
+                    IsUserAuthenticated() ? GetUserId() : null,
+                    IsAdmin());
+
+            if (!response.IsSuccess)
+            {
+                return StatusCode(response.Status == ServiceStatus.NotFound
+                    ? StatusCodes.Status404NotFound
+                    : StatusCodes.Status500InternalServerError);
+            }
+
+            var viewModel = matchDataBuilder
+                .MatchDetailsToViewModel(response.ResponseData, Slug.Create(response.ResponseData.Title));
+
+            return PartialView("_PlayersPartial", viewModel);
+        }
+
+        /// <summary>
         /// Shows the form for editing a match. The service checks that the current user may manage
         /// the match.
         /// </summary>
@@ -133,7 +168,7 @@ namespace PlayOn.Web.Controllers
             if (!response.IsSuccess)
             {
                 var errorViewModel = matchDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             var viewModel = matchDataBuilder
@@ -165,10 +200,15 @@ namespace PlayOn.Web.Controllers
                 return await ReturnInvalidEditViewAsync(model);
             }
 
+            if (serviceResponse.Status == ServiceStatus.Conflict)
+            {
+                return await ReturnConflictEditViewAsync(model);
+            }
+
             if (serviceResponse.Status != ServiceStatus.Success)
             {
                 var errorViewModel = matchDataBuilder.ServiceStatusToErrorViewModel(serviceResponse.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             TempData["Success"] = "Match updated.";
@@ -187,7 +227,7 @@ namespace PlayOn.Web.Controllers
             if (!optionsResponse.IsSuccess)
             {
                 var errorViewModel = matchDataBuilder.ServiceStatusToErrorViewModel(optionsResponse.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             var viewModel = matchDataBuilder
@@ -222,7 +262,7 @@ namespace PlayOn.Web.Controllers
             if (serviceResponse.Status != ServiceStatus.Success)
             {
                 var errorViewModel = matchDataBuilder.ServiceStatusToErrorViewModel(serviceResponse.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             TempData["Success"] = "Your match is open. Other players can join now.";
@@ -242,7 +282,7 @@ namespace PlayOn.Web.Controllers
             if (!serviceResponse.IsSuccess)
             {
                 var errorViewModel = matchDataBuilder.ServiceStatusToErrorViewModel(serviceResponse.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             var viewModel = matchDataBuilder
@@ -283,7 +323,7 @@ namespace PlayOn.Web.Controllers
             if (serviceResponse.Status != ServiceStatus.Success)
             {
                 var errorViewModel = matchDataBuilder.ServiceStatusToErrorViewModel(serviceResponse.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             TempData["Success"] = "The match was cancelled and the players were notified.";
@@ -301,7 +341,7 @@ namespace PlayOn.Web.Controllers
             if (!response.IsSuccess)
             {
                 var errorViewModel = matchDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             var viewModel = matchDataBuilder
@@ -342,7 +382,7 @@ namespace PlayOn.Web.Controllers
             if (serviceResponse.Status != ServiceStatus.Success)
             {
                 var errorViewModel = matchDataBuilder.ServiceStatusToErrorViewModel(serviceResponse.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             TempData["Success"] = "Attendance saved. Players can now rate each other.";
@@ -361,10 +401,39 @@ namespace PlayOn.Web.Controllers
             if (displayData.Status != ServiceStatus.Success)
             {
                 var errorViewModel = matchDataBuilder.ServiceStatusToErrorViewModel(displayData.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             matchDataBuilder.MatchEditApplyDisplayData(model, displayData.ResponseData);
+
+            return View(model);
+        }
+
+        /// <summary>
+        /// Redisplays the edit form after someone else changed the match while it was being edited.
+        /// The submitted values are kept and the form gets the current row version, so that saving
+        /// again knowingly overwrites the other change.
+        /// </summary>
+        private async Task<IActionResult> ReturnConflictEditViewAsync(MatchEditViewModel model)
+        {
+            var current = await matchService.GetForEditAsync(model.MatchId, GetUserId(), IsAdmin());
+
+            if (!current.IsSuccess)
+            {
+                var errorViewModel = matchDataBuilder.ServiceStatusToErrorViewModel(current.Status);
+                return ErrorView(errorViewModel);
+            }
+
+            // The hidden field would otherwise show the old value that was posted.
+            ModelState.Remove(nameof(model.RowVersion));
+            model.RowVersion = current.ResponseData.RowVersion;
+
+            ModelState.AddModelError(
+                string.Empty,
+                "Someone else changed this match while you were editing it. Your changes are still in " +
+                "the form. Check them and save again to replace the other change.");
+
+            matchDataBuilder.MatchEditApplyDisplayData(model, current.ResponseData);
 
             return View(model);
         }
@@ -380,7 +449,7 @@ namespace PlayOn.Web.Controllers
             if (optionsResponse.Status != ServiceStatus.Success)
             {
                 var errorViewModel = matchDataBuilder.ServiceStatusToErrorViewModel(optionsResponse.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             matchDataBuilder.EmbedOptionsToViewModel(model, optionsResponse.ResponseData);
@@ -399,7 +468,7 @@ namespace PlayOn.Web.Controllers
             if (cancelData.Status != ServiceStatus.Success)
             {
                 var errorViewModel = matchDataBuilder.ServiceStatusToErrorViewModel(cancelData.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             matchDataBuilder.MatchCancelApplyDisplayData(model, cancelData.ResponseData);
@@ -418,7 +487,7 @@ namespace PlayOn.Web.Controllers
             if (attendanceData.Status != ServiceStatus.Success)
             {
                 var errorViewModel = matchDataBuilder.ServiceStatusToErrorViewModel(attendanceData.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             matchDataBuilder.AttendanceApplyDisplayData(model, attendanceData.ResponseData);

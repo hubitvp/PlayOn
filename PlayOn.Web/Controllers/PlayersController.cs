@@ -36,7 +36,7 @@ namespace PlayOn.Web.Controllers
             if (id == Guid.Empty)
             {
                 var emptyIdError = playerDataBuilder.ServiceStatusToErrorViewModel(ServiceStatus.NotFound);
-                return View("Error", emptyIdError);
+                return ErrorView(emptyIdError);
             }
 
             var userId = GetUserId();
@@ -46,7 +46,7 @@ namespace PlayOn.Web.Controllers
             if (!response.IsSuccess)
             {
                 var errorViewModel = playerDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             var viewModel = playerDataBuilder
@@ -66,7 +66,7 @@ namespace PlayOn.Web.Controllers
             if (!serviceResponse.IsSuccess)
             {
                 var errorViewModel = playerDataBuilder.ServiceStatusToErrorViewModel(serviceResponse.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             var viewModel = playerDataBuilder.PlayerEditToViewModel(serviceResponse.ResponseData);
@@ -100,7 +100,7 @@ namespace PlayOn.Web.Controllers
             if (serviceResponse.Status != ServiceStatus.Success)
             {
                 var errorViewModel = playerDataBuilder.ServiceStatusToErrorViewModel(serviceResponse.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             TempData["Success"] = "Your profile was saved.";
@@ -119,7 +119,7 @@ namespace PlayOn.Web.Controllers
             if (!response.IsSuccess)
             {
                 var errorViewModel = playerDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             playerDataBuilder.PlayerEditApplyDisplayData(model, response.ResponseData);

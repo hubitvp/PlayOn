@@ -51,7 +51,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             if (response.Status != ServiceStatus.Success)
             {
                 var errorViewModel = userDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             var viewModel = userDataBuilder.UserListToViewModel(response.ResponseData, input, GetUserId());
@@ -75,7 +75,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             if (id == Guid.Empty)
             {
                 var emptyIdError = userDataBuilder.ServiceStatusToErrorViewModel(ServiceStatus.NotFound);
-                return View("Error", emptyIdError);
+                return ErrorView(emptyIdError);
             }
 
             var requestData = userDataBuilder.UserStatusToRequestData(id, GetUserId(), isActive);
@@ -85,7 +85,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             if (!response.IsSuccess)
             {
                 var errorViewModel = userDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             TempData["Success"] = isActive
@@ -111,7 +111,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             if (id == Guid.Empty)
             {
                 var emptyIdError = userDataBuilder.ServiceStatusToErrorViewModel(ServiceStatus.NotFound);
-                return View("Error", emptyIdError);
+                return ErrorView(emptyIdError);
             }
 
             var requestData = userDataBuilder.UserRoleToRequestData(id, GetUserId(), isAdministrator);
@@ -121,7 +121,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             if (!response.IsSuccess)
             {
                 var errorViewModel = userDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             TempData["Success"] = isAdministrator
@@ -145,7 +145,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             if (response.Status != ServiceStatus.Success)
             {
                 var errorViewModel = userDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             var viewModel = userDataBuilder.UserListToViewModel(response.ResponseData, input, GetUserId());

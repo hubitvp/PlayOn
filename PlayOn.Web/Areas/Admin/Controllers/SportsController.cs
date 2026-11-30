@@ -51,7 +51,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             if (response.Status != ServiceStatus.Success)
             {
                 var errorViewModel = sportDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             var viewModel = sportDataBuilder.SportListToViewModel(response.ResponseData, input);
@@ -89,7 +89,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             if (response.Status != ServiceStatus.Success)
             {
                 var errorViewModel = sportDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             TempData["Success"] = "The sport was created.";
@@ -104,7 +104,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             if (id == Guid.Empty)
             {
                 var emptyIdError = sportDataBuilder.ServiceStatusToErrorViewModel(ServiceStatus.NotFound);
-                return View("Error", emptyIdError);
+                return ErrorView(emptyIdError);
             }
 
             var response = await sportService.GetForEditAsync(id);
@@ -112,7 +112,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             if (!response.IsSuccess)
             {
                 var errorViewModel = sportDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             var viewModel = sportDataBuilder.SportToFormViewModel(response.ResponseData);
@@ -130,7 +130,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             if (id == Guid.Empty)
             {
                 var emptyIdError = sportDataBuilder.ServiceStatusToErrorViewModel(ServiceStatus.NotFound);
-                return View("Error", emptyIdError);
+                return ErrorView(emptyIdError);
             }
 
             if (!ModelState.IsValid)
@@ -151,7 +151,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             if (response.Status != ServiceStatus.Success)
             {
                 var errorViewModel = sportDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             TempData["Success"] = "The sport was updated.";
@@ -169,7 +169,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             if (id == Guid.Empty)
             {
                 var emptyIdError = sportDataBuilder.ServiceStatusToErrorViewModel(ServiceStatus.NotFound);
-                return View("Error", emptyIdError);
+                return ErrorView(emptyIdError);
             }
 
             var response = await sportService.DeleteAsync(id);
@@ -177,7 +177,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             if (!response.IsSuccess)
             {
                 var errorViewModel = sportDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             TempData["Success"] = "The sport was deleted.";
@@ -199,7 +199,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             if (response.Status != ServiceStatus.Success)
             {
                 var errorViewModel = sportDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             var viewModel = sportDataBuilder.SportListToViewModel(response.ResponseData, input);

@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc.DataAnnotations;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using PlayOn.Data.RepositoryContract;
 using PlayOn.Data.RepositoryImplementation;
 using PlayOn.Services;
@@ -7,7 +8,6 @@ using PlayOn.Web.Clock;
 using PlayOn.Web.DataBuilders;
 using PlayOn.Web.DataBuilders.Formatting;
 using PlayOn.Web.Validation;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace PlayOn.Web.Extensions
 {

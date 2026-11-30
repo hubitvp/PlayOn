@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using PlayOn.Common.ApplicationConstants;
 using PlayOn.Data.Models;
+using PlayOn.Web.ViewModels.Error;
 using System.ComponentModel.DataAnnotations;
 
 namespace PlayOn.Web.Controllers
@@ -48,6 +49,14 @@ namespace PlayOn.Web.Controllers
         protected virtual bool IsAdmin()
         {
             return User.IsInRole(RoleNames.Administrator);
+        }
+
+        /// <summary>
+        /// Returns the shared error view
+        /// </summary>
+        protected virtual ViewResult ErrorView(ErrorViewModel model)
+        {
+            return View("Error", model);
         }
 
         /// <summary>

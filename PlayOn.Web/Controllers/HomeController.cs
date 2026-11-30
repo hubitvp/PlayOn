@@ -62,7 +62,7 @@ namespace PlayOn.Web.Controllers
             if (serviceResponse.Status != ServiceStatus.Success)
             {
                 var errorViewModel = homeDataBuilder.ServiceStatusToErrorViewModel(serviceResponse.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             var viewModel = homeDataBuilder
@@ -90,7 +90,7 @@ namespace PlayOn.Web.Controllers
             if (sportOptionsServiceResponse.Status != ServiceStatus.Success)
             {
                 var errorViewModel = homeDataBuilder.ServiceStatusToErrorViewModel(sportOptionsServiceResponse.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             model.SportOptions = sportOptionsServiceResponse.ResponseData

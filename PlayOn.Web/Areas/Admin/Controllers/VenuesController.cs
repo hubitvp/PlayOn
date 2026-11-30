@@ -51,7 +51,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             if (response.Status != ServiceStatus.Success)
             {
                 var errorViewModel = venueDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             return View(venueDataBuilder.VenueListToViewModel(response.ResponseData, input));
@@ -87,7 +87,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             if (response.Status != ServiceStatus.Success)
             {
                 var errorViewModel = venueDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             TempData["Success"] = "The venue slot was created.";
@@ -102,7 +102,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             if (id == Guid.Empty)
             {
                 var emptyIdError = venueDataBuilder.ServiceStatusToErrorViewModel(ServiceStatus.NotFound);
-                return View("Error", emptyIdError);
+                return ErrorView(emptyIdError);
             }
 
             var response = await venueService.GetForEditAsync(id);
@@ -110,7 +110,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             if (!response.IsSuccess)
             {
                 var errorViewModel = venueDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             return View(venueDataBuilder.VenueToFormViewModel(response.ResponseData));
@@ -126,7 +126,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             if (id == Guid.Empty)
             {
                 var emptyIdError = venueDataBuilder.ServiceStatusToErrorViewModel(ServiceStatus.NotFound);
-                return View("Error", emptyIdError);
+                return ErrorView(emptyIdError);
             }
 
             if (!ModelState.IsValid)
@@ -147,7 +147,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             if (response.Status != ServiceStatus.Success)
             {
                 var errorViewModel = venueDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             TempData["Success"] = "The venue slot was updated.";
@@ -163,7 +163,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             if (id == Guid.Empty)
             {
                 var emptyIdError = venueDataBuilder.ServiceStatusToErrorViewModel(ServiceStatus.NotFound);
-                return View("Error", emptyIdError);
+                return ErrorView(emptyIdError);
             }
 
             var response = await venueService.DeleteAsync(id);
@@ -179,7 +179,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             if (id == Guid.Empty)
             {
                 var emptyIdError = venueDataBuilder.ServiceStatusToErrorViewModel(ServiceStatus.NotFound);
-                return View("Error", emptyIdError);
+                return ErrorView(emptyIdError);
             }
 
             var response = await venueService.RestoreAsync(id);
@@ -201,7 +201,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             if (response.Status != ServiceStatus.Success)
             {
                 var errorViewModel = venueDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             var viewModel = venueDataBuilder.VenueListToViewModel(response.ResponseData, input);
@@ -218,7 +218,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             if (!response.IsSuccess)
             {
                 var errorViewModel = venueDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             TempData["Success"] = successMessage;

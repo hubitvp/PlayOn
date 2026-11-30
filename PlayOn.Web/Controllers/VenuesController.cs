@@ -53,7 +53,7 @@ namespace PlayOn.Web.Controllers
             if (response.Status != ServiceStatus.Success)
             {
                 var errorViewModel = venueDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             var viewModel = venueDataBuilder
@@ -74,7 +74,7 @@ namespace PlayOn.Web.Controllers
             if (response.Status != ServiceStatus.Success)
             {
                 var errorViewModel = venueDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             var viewModel = venueDataBuilder

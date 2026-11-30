@@ -6,6 +6,7 @@ using PlayOn.Services.Contracts;
 using PlayOn.Services.Data;
 using PlayOn.Web.DataBuilders;
 using PlayOn.Web.ViewModels;
+using System.ComponentModel.DataAnnotations;
 
 namespace PlayOn.Web.Controllers
 {
@@ -68,7 +69,7 @@ namespace PlayOn.Web.Controllers
             if (response.Status != ServiceStatus.Success)
             {
                 var errorViewModel = participationDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             var viewModel = participationDataBuilder
@@ -95,8 +96,7 @@ namespace PlayOn.Web.Controllers
 
             if (response.Status != ServiceStatus.Success)
             {
-                var errorViewModel = participationDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return RedirectWithError(id, slug, null, response.Status, response.Errors);
             }
 
             TempData["Success"] = participationDataBuilder
@@ -124,19 +124,54 @@ namespace PlayOn.Web.Controllers
 
             if (response.Status != ServiceStatus.Success)
             {
-                var errorViewModel = participationDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return RedirectWithError(id, slug, returnUrl, response.Status, response.Errors);
             }
 
             TempData["Success"] = participationDataBuilder
                 .LeaveToMessage(response.ResponseData);
 
+            return RedirectAfterAction(id, slug, returnUrl);
+        }
+
+        /// <summary>
+        /// Redirects to <c>returnUrl</c> when it is a local URL, otherwise to the match details page.
+        /// </summary>
+        private IActionResult RedirectAfterAction(Guid id, string? slug, string? returnUrl)
+        {
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
             {
                 return LocalRedirect(returnUrl);
             }
 
             return RedirectToAction("Details", "Matches", new { id, slug });
+        }
+
+        /// <summary>
+        /// Handles a failed join or leave. A problem the user can act on (a full match, a late
+        /// change, a change made by someone else) is shown as a message on the page they came from.
+        /// A missing match or a missing permission shows the error page.
+        /// </summary>
+        private IActionResult RedirectWithError(
+            Guid id,
+            string? slug,
+            string? returnUrl,
+            ServiceStatus status,
+            IEnumerable<ValidationResult>? errors)
+        {
+            var errorViewModel = participationDataBuilder.ServiceStatusToErrorViewModel(status);
+
+            if (status is ServiceStatus.NotFound or ServiceStatus.Forbidden)
+            {
+                return ErrorView(errorViewModel);
+            }
+
+            var serviceMessage = errors?
+                .Select(error => error.ErrorMessage)
+                .FirstOrDefault(message => !string.IsNullOrWhiteSpace(message));
+
+            TempData["Error"] = serviceMessage ?? errorViewModel.Message;
+
+            return RedirectAfterAction(id, slug, returnUrl);
         }
 
         /// <summary>
@@ -158,7 +193,7 @@ namespace PlayOn.Web.Controllers
             if (response.Status != ServiceStatus.Success)
             {
                 var errorViewModel = participationDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             var viewModel = participationDataBuilder

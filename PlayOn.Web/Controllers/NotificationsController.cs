@@ -51,7 +51,7 @@ namespace PlayOn.Web.Controllers
             if (serviceResponse.Status != ServiceStatus.Success)
             {
                 var errorViewModel = notificationDataBuilder.ServiceStatusToErrorViewModel(serviceResponse.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             var viewModel = notificationDataBuilder
@@ -73,7 +73,7 @@ namespace PlayOn.Web.Controllers
             if (!response.IsSuccess)
             {
                 var errorViewModel = notificationDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             if (response.ResponseData.MatchId is Guid matchId)
@@ -96,7 +96,7 @@ namespace PlayOn.Web.Controllers
             if (!response.IsSuccess)
             {
                 var errorViewModel = notificationDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             return RedirectToAction(nameof(Index));
@@ -114,7 +114,7 @@ namespace PlayOn.Web.Controllers
             if (serviceResponse.Status != ServiceStatus.Success)
             {
                 var errorViewModel = notificationDataBuilder.ServiceStatusToErrorViewModel(serviceResponse.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             var viewModel = notificationDataBuilder

@@ -34,7 +34,7 @@ namespace PlayOn.Web.Controllers
             if (matchId == Guid.Empty)
             {
                 var emptyIdError = ratingDataBuilder.ServiceStatusToErrorViewModel(ServiceStatus.NotFound);
-                return View("Error", emptyIdError);
+                return ErrorView(emptyIdError);
             }
 
             var response = await ratingService.GetFormAsync(matchId, GetUserId());
@@ -42,7 +42,7 @@ namespace PlayOn.Web.Controllers
             if (!response.IsSuccess)
             {
                 var errorViewModel = ratingDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             var viewModel = ratingDataBuilder.RatingFormToViewModel(response.ResponseData);
@@ -76,7 +76,7 @@ namespace PlayOn.Web.Controllers
             if (response.Status != ServiceStatus.Success)
             {
                 var errorViewModel = ratingDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             TempData["Success"] = "Thank you, your ratings were saved.";
@@ -93,7 +93,7 @@ namespace PlayOn.Web.Controllers
             if (model.MatchId == Guid.Empty)
             {
                 var emptyIdError = ratingDataBuilder.ServiceStatusToErrorViewModel(ServiceStatus.NotFound);
-                return View("Error", emptyIdError);
+                return ErrorView(emptyIdError);
             }
 
             var response = await ratingService.GetFormAsync(model.MatchId, GetUserId());
@@ -101,7 +101,7 @@ namespace PlayOn.Web.Controllers
             if (!response.IsSuccess)
             {
                 var errorViewModel = ratingDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             ratingDataBuilder.RatingFormApplyDisplayData(model, response.ResponseData);

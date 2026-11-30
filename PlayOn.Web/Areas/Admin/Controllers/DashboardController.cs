@@ -30,7 +30,7 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             if (!response.IsSuccess)
             {
                 var errorViewModel = dashboardDataBuilder.ServiceStatusToErrorViewModel(response.Status);
-                return View("Error", errorViewModel);
+                return ErrorView(errorViewModel);
             }
 
             var viewModel = dashboardDataBuilder.DashboardToViewModel(response.ResponseData);

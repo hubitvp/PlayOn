@@ -93,6 +93,7 @@ public class RegisterDetailsModel : PageModel
         var pending = RegistrationTokenProtector.Unprotect(_dataProtectionProvider, token);
         if (pending == null)
         {
+            TempData["Warning"] = "Your sign-up session expired. Please enter your email and password again.";
             return RedirectToPage("Register", new { returnUrl });
         }
 
@@ -116,6 +117,7 @@ public class RegisterDetailsModel : PageModel
         if (pending == null)
         {
             // Session expired or token was tampered with - start over.
+            TempData["Warning"] = "Your sign-up session expired. Please enter your email and password again.";
             return RedirectToPage("Register", new { returnUrl });
         }
 

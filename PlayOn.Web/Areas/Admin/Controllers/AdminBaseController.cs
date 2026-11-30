@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PlayOn.Common.ApplicationConstants;
+using PlayOn.Web.ViewModels.Error;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 
@@ -23,6 +24,15 @@ namespace PlayOn.Web.Areas.Admin.Controllers
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             return Guid.TryParse(userId, out var parsed) ? parsed : Guid.Empty;
+        }
+
+
+        /// <summary>
+        /// Returns the shared error view
+        /// </summary>
+        protected virtual ViewResult ErrorView(ErrorViewModel model)
+        {
+            return View("Error", model);
         }
 
         /// <summary>

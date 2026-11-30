@@ -15,7 +15,8 @@ namespace PlayOn.Web.Controllers
     {
         /// <summary>
         /// Renders the error page for the given status code: 404 and 500 have dedicated views,
-        /// every other code uses the generic error view.
+        /// every other code uses the generic error view. A code outside 400-599, which cannot come
+        /// from the status code middleware, is treated as a 500.
         /// </summary>
         [ResponseCache(
             Duration = 0,
@@ -23,6 +24,11 @@ namespace PlayOn.Web.Controllers
             NoStore = true)]
         public IActionResult Index(int statusCode = StatusCodes.Status500InternalServerError)
         {
+            if (statusCode is < 400 or > 599)
+            {
+                statusCode = StatusCodes.Status500InternalServerError;
+            }
+
             return statusCode switch
             {
                 StatusCodes.Status404NotFound =>
