@@ -1,0 +1,18 @@
+﻿@model MatchDetailsViewModel
+@{
+    var percent = Model.MaxPlayers == 0 ? 0 : Model.Joined * 100 / Model.MaxPlayers;
+}
+
+<div id="roster">
+    <div class="progress mb-1" style="height: 8px" role="progressbar" aria-valuenow="@percent" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar @(Model.Joined >= Model.MaxPlayers ? "bg-warning" : "bg-success")" style="width: @percent%"></div>
+    </div>
+    <p class="small text-muted">
+        @Model.Joined / @Model.MaxPlayers joined, at least @Model.MinPlayers needed
+        @if (Model.Waitlisted > 0)
+        {
+            <text>(+@Model.Waitlisted waiting)</text>
+        }
+    </p>
+    <partial name="_RosterPartial" model="Model.Participants" />
+</div>

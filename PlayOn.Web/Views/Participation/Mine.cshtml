@@ -11,6 +11,10 @@
     };
 
     var returnUrl = Context.Request.Path.Add(Context.Request.QueryString);
+
+    var leaveConfirm = Model.Tab == MyMatchesTab.Waitlist
+        ? "Leave the waiting list?"
+        : "Leave this match? Leaving late counts as a strike against your reliability.";
 }
 
 <h1 class="h3 mb-3">My matches</h1>
@@ -29,9 +33,21 @@
 
 @if (Model.Page.PageItems == null || Model.Page.PageItems.Count == 0)
 {
+    var emptyMessage = Model.Tab switch
+    {
+        MyMatchesTab.Upcoming => "You have no upcoming matches.",
+        MyMatchesTab.Waitlist => "You are not on any waiting list.",
+        MyMatchesTab.Past => "You have no past matches yet.",
+        MyMatchesTab.Cancelled => "None of your matches were cancelled.",
+        _ => "Nothing here yet."
+    };
+
     <div class="text-center text-muted py-5">
-        <p class="mb-2">Nothing here yet.</p>
-        <a asp-controller="Matches" asp-action="Index" class="btn btn-success">Find a match</a>
+        <p class="mb-2">@emptyMessage</p>
+        @if (Model.Tab == MyMatchesTab.Upcoming || Model.Tab == MyMatchesTab.Waitlist)
+        {
+            <a asp-controller="Matches" asp-action="Index" class="btn btn-success">Find a match</a>
+        }
     </div>
 }
 else
@@ -90,7 +106,7 @@ else
                         {
                             <form asp-controller="Participation" asp-action="Leave" asp-route-id="@match.Id"
                                   asp-route-slug="@match.Slug" method="post"
-                                  onsubmit="return confirm('Leave this match?');">
+                                  onsubmit="return confirm('@leaveConfirm');">
                                 <input type="hidden" name="returnUrl" value="@returnUrl" />
                                 <button type="submit" class="btn btn-sm btn-outline-danger">Leave</button>
                             </form>

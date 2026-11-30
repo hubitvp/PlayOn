@@ -22,7 +22,8 @@
             After you save, the match is completed and players can rate each other.
         </div>
 
-        <form asp-action="Attendance" asp-route-id="@Model.MatchId" method="post">
+        <form asp-action="Attendance" asp-route-id="@Model.MatchId" method="post"
+              onsubmit="return confirm('Save attendance? The match will be completed, and players you left unticked get a no-show strike.');">
             <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
             <span asp-validation-for="Players" class="text-danger"></span>
 

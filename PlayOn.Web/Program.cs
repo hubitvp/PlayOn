@@ -18,56 +18,61 @@ namespace PlayOn.Web
         /// applies pending migrations, builds the request pipeline with its routes and runs the
         /// application.
         /// </summary>
+        /// <param name="args">Command-line arguments passed to the application host.</param>
         public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
 
+            // Resolve the primary SQL Server connection string before registering EF Core services.
             string connectionStringName = "PlayOnDbContext";
 
             var connectionString = builder.Configuration.GetConnectionString(connectionStringName)
                 ?? throw new InvalidOperationException($"Connection string '{connectionStringName}' not found.");
 
+            // Register PlayOnDbContext with both async and sync seeding hooks for migrations and database creation.
             builder.Services.AddDbContext<PlayOnDbContext>((serviceProvider, options) =>
+            {
+                options.UseSqlServer(connectionString);
+
+                options.UseAsyncSeeding(async (dbContext, _, ct) =>
                 {
-                    options.UseSqlServer(connectionString);
-
-                    options.UseAsyncSeeding(async (dbContext, _, ct) =>
-                    {
-                        using var scope = serviceProvider.CreateScope();
-                        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-                        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
+                    using var scope = serviceProvider.CreateScope();
+                    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+                    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
 
 
-                        await PlayOnDataSeeder.SeedAsync(
-                            (PlayOnDbContext)dbContext,
-                            userManager,
-                            roleManager,
-                            builder.Environment);
-                    });
-
-                    options.UseSeeding((dbContext, _) =>
-                    {
-                        using var scope = serviceProvider.CreateScope();
-                        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-                        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
-
-
-                        PlayOnDataSeeder.SeedAsync
-                        (
-                            (PlayOnDbContext)dbContext,
-                            userManager,
-                            roleManager,
-                            builder.Environment
-                        )
-                        .GetAwaiter()
-                        .GetResult();
-                    });
+                    await PlayOnDataSeeder.SeedAsync(
+                        (PlayOnDbContext)dbContext,
+                        userManager,
+                        roleManager,
+                        builder.Environment);
                 });
 
+                options.UseSeeding((dbContext, _) =>
+                {
+                    using var scope = serviceProvider.CreateScope();
+                    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+                    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
+
+
+                    PlayOnDataSeeder.SeedAsync
+                    (
+                        (PlayOnDbContext)dbContext,
+                        userManager,
+                        roleManager,
+                        builder.Environment
+                    )
+                    .GetAwaiter()
+                    .GetResult();
+                });
+            });
+
+            // Show detailed database error pages in development when EF Core operations fail.
             builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
+            // Load and bind account lockout configuration settings.
             var lockoutSettings = builder.Configuration
                 .GetSection(LockoutSettings.SectionName)
                 .Get<LockoutSettings>() ?? new LockoutSettings();
@@ -75,23 +80,25 @@ namespace PlayOn.Web
             builder.Services.Configure<LockoutSettings>(
                 builder.Configuration.GetSection(LockoutSettings.SectionName));
 
+            // Configure ASP.NET Core Identity with custom roles, EF Core store, sign-in manager, and password options.
             builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
-                {
-                    options.SignIn.RequireConfirmedAccount = false;
+            {
+                options.SignIn.RequireConfirmedAccount = false;
 
-                    options.Lockout.AllowedForNewUsers = lockoutSettings.Enabled;
-                    options.Lockout.MaxFailedAccessAttempts = lockoutSettings.MaxFailedAccessAttempts;
-                    options.Lockout.DefaultLockoutTimeSpan =
-                        TimeSpan.FromMinutes(lockoutSettings.DefaultLockoutMinutes);
+                options.Lockout.AllowedForNewUsers = lockoutSettings.Enabled;
+                options.Lockout.MaxFailedAccessAttempts = lockoutSettings.MaxFailedAccessAttempts;
+                options.Lockout.DefaultLockoutTimeSpan =
+                    TimeSpan.FromMinutes(lockoutSettings.DefaultLockoutMinutes);
 
-                    builder.Configuration
-                        .GetSection("Identity:Password")
-                        .Bind(options.Password);
-                })
+                builder.Configuration
+                    .GetSection("Identity:Password")
+                    .Bind(options.Password);
+            })
                 .AddRoles<ApplicationRole>()
                 .AddEntityFrameworkStores<PlayOnDbContext>()
                 .AddSignInManager<PlayOnSignInManager>();
 
+            // Register MVC controllers/views and enforce anti-forgery token validation globally.
             builder.Services.AddControllersWithViews(
                 options =>
                 {
@@ -113,7 +120,9 @@ namespace PlayOn.Web
                 options.Cookie.SecurePolicy =
                     CookieSecurePolicy.Always;
 
-                options.Cookie.SameSite = SameSiteMode.Strict;
+                // Lax lets a link opened from an email or a chat arrive signed in; Strict would show
+                // the first page as signed out.
+                options.Cookie.SameSite = SameSiteMode.Lax;
 
                 // The cookie must use the real clock. With the simulated (fixed or shifted) clock
                 // the expiry of a persistent cookie can lie in the past and users cannot sign in.
@@ -134,10 +143,12 @@ namespace PlayOn.Web
                 IdentityConstants.TwoFactorUserIdScheme,
                 options => options.TimeProvider = TimeProvider.System);
 
+            // Register localization and application-specific resource services.
             builder.Services.AddLocalResources(builder.Configuration, builder.Environment);
 
             var app = builder.Build();
 
+            // Apply any pending EF Core migrations on startup.
             using (var scope = app.Services.CreateScope())
             {
                 var dbContext = scope.ServiceProvider.GetRequiredService<PlayOnDbContext>();
@@ -156,9 +167,10 @@ namespace PlayOn.Web
                 app.UseHsts();
             }
 
+            // Redirect HTTP requests to HTTPS.
             app.UseHttpsRedirection();
 
-
+            // Prevent missing static assets from falling through into the HTML status code error page.
             app.Use(async (context, next) =>
             {
                 await next();
@@ -183,6 +195,7 @@ namespace PlayOn.Web
             app.UseAuthentication();
             app.UseAuthorization();
 
+            // Map static web assets and bind them to area, slugged, default MVC routes, and Razor Pages.
             app.MapStaticAssets();
 
 
@@ -207,7 +220,9 @@ namespace PlayOn.Web
             await app.RunAsync();
         }
 
-
+        /// <summary>
+        /// Case-insensitive set of file extensions treated as static assets when checking for missing asset 404 responses.
+        /// </summary>
         private static readonly HashSet<string> StaticAssetExtensions = new(StringComparer.OrdinalIgnoreCase)
         {
             ".css", ".js", ".mjs", ".map",
@@ -216,6 +231,11 @@ namespace PlayOn.Web
             ".json", ".xml", ".txt"
         };
 
+        /// <summary>
+        /// Determines whether the specified request path has a known static asset file extension.
+        /// </summary>
+        /// <param name="path">The incoming request <see cref="PathString"/> to inspect.</param>
+        /// <returns><see langword="true"/> if the path extension matches a known static asset type; otherwise <see langword="false"/>.</returns>
         private static bool IsStaticAssetPath(PathString path)
         {
             var ext = Path.GetExtension(path.Value);

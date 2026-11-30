@@ -1,7 +1,10 @@
 ﻿@model MatchDetailsViewModel
 @{
     ViewData["Title"] = Model.Title;
-    var percent = Model.MaxPlayers == 0 ? 0 : Model.Joined * 100 / Model.MaxPlayers;
+    var isLive = Model.Status == MatchStatus.Open || Model.Status == MatchStatus.Confirmed;
+    var leaveConfirm = Model.CurrentUserStatus == ParticipantStatus.Waitlisted
+        ? "Leave the waiting list?"
+        : "Leave this match? Leaving late counts as a strike against your reliability.";
 }
 
 <div class="row g-4">
@@ -81,7 +84,7 @@
                 @if (Model.CanLeave)
                 {
                     <form asp-controller="Participation" asp-action="Leave" asp-route-id="@Model.Id" asp-route-slug="@Model.Slug" method="post"
-                          onsubmit="return confirm('Leave this match?');">
+                          onsubmit="return confirm('@leaveConfirm');">
                         <button type="submit" class="btn btn-outline-danger">Leave</button>
                     </form>
                 }
@@ -115,23 +118,17 @@
     </div>
 
     <div class="col-lg-4">
-        <div class="card shadow-sm">
+        <div class="card shadow-sm" data-roster-url="@(isLive ? Url.Action("Roster", "Matches", new { id = Model.Id }) : null)">
             <div class="card-body">
                 <h2 class="h5">Players</h2>
-                <div class="progress mb-1" style="height: 8px" role="progressbar" aria-valuenow="@percent" aria-valuemin="0" aria-valuemax="100">
-                    <div class="progress-bar @(Model.Joined >= Model.MaxPlayers ? "bg-warning" : "bg-success")" style="width: @percent%"></div>
-                </div>
-                <p class="small text-muted">
-                    @Model.Joined / @Model.MaxPlayers joined, at least @Model.MinPlayers needed
-                    @if (Model.Waitlisted > 0)
-                    {
-                        <text>(+@Model.Waitlisted waiting)</text>
-                    }
-                </p>
-                <partial name="_RosterPartial" model="Model.Participants" />
+                <partial name="_PlayersPartial" model="Model" />
             </div>
         </div>
     </div>
 </div>
 
 <p class="mt-4"><a asp-action="Index" class="text-decoration-none"><i class="bi bi-arrow-left"></i> All matches</a></p>
+
+@section Scripts {
+    <script src="~/js/match-details.js" asp-append-version="true"></script>
+}
