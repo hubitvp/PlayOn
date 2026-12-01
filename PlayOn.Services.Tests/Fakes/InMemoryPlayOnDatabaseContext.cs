@@ -7,7 +7,7 @@ namespace PlayOn.Services.Tests.Fakes;
 /// <summary>
 /// Test helper wrapping an isolated EF Core in-memory <see cref="PlayOnDbContext"/> instance.
 /// </summary>
-public class InMemoryPlayOnDatabase : IAsyncDisposable
+public class InMemoryPlayOnDatabaseContext : IAsyncDisposable
 {
     private readonly string databaseName;
 
@@ -40,7 +40,7 @@ public class InMemoryPlayOnDatabase : IAsyncDisposable
     /// </summary>
     public List<IsolationLevel> RecordedIsolationLevels { get; } = [];
 
-    private InMemoryPlayOnDatabase(PlayOnDbContext context, string databaseName)
+    private InMemoryPlayOnDatabaseContext(PlayOnDbContext context, string databaseName)
     {
         Context = context;
         this.databaseName = databaseName;
@@ -50,8 +50,8 @@ public class InMemoryPlayOnDatabase : IAsyncDisposable
     /// Creates a new isolated <see cref="PlayOnDbContext"/> using <c>UseInMemoryDatabase</c>.
     /// </summary>
     /// <param name="seedAsync">Optional callback to populate initial test data before saving.</param>
-    /// <returns>An initialized <see cref="InMemoryPlayOnDatabase"/> instance.</returns>
-    public static async Task<InMemoryPlayOnDatabase> CreateAsync(Func<PlayOnDbContext, Task>? seedAsync = null)
+    /// <returns>An initialized <see cref="InMemoryPlayOnDatabaseContext"/> instance.</returns>
+    public static async Task<InMemoryPlayOnDatabaseContext> CreateAsync(Func<PlayOnDbContext, Task>? seedAsync = null)
     {
         string databaseName = $"PlayOnTests_{Guid.NewGuid():N}";
 
@@ -69,7 +69,7 @@ public class InMemoryPlayOnDatabase : IAsyncDisposable
             context.ChangeTracker.Clear();
         }
 
-        return new InMemoryPlayOnDatabase(context, databaseName);
+        return new InMemoryPlayOnDatabaseContext(context, databaseName);
     }
 
     /// <summary>
