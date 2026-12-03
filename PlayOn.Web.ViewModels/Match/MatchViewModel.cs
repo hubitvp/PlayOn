@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Extensions.DependencyInjection;
 using PlayOn.Common.ApplicationConstants;
 using PlayOn.Common.Enums;
 using System.ComponentModel.DataAnnotations;
@@ -105,27 +106,7 @@ namespace PlayOn.Web.ViewModels.Match
                         "Enter a valid date.",
                         new[] { nameof(From) });
                 }
-                else if (date < GetLocalDate(validationContext))
-                {
-                    yield return new ValidationResult(
-                        "The date cannot be in the past.",
-                        new[] { nameof(From) });
-                }
             }
-        }
-
-        /// <summary>
-        /// Gets the current local date, using the <see cref="TimeProvider"/> registered in the validation services or the system time provider when none is registered.
-        /// </summary>
-        /// <param name="validationContext">The context of the validation, used to resolve the time provider.</param>
-        /// <returns>The current local date.</returns>
-        private static DateOnly GetLocalDate(ValidationContext validationContext)
-        {
-            var timeProvider =
-                validationContext.GetService(typeof(TimeProvider)) as TimeProvider
-                ?? TimeProvider.System;
-
-            return DateOnly.FromDateTime(timeProvider.GetLocalNow().LocalDateTime);
         }
     }
 }
