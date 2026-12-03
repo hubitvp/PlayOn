@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PlayOn.Common.Enums;
+using PlayOn.Common.Extensions;
 using PlayOn.Data.Models;
 using PlayOn.Data.RepositoryContract;
 using PlayOn.Services.Constants;
@@ -246,7 +247,7 @@ namespace PlayOn.Services
             IQueryable<Match> query,
             DateOnly? from)
         {
-            DateOnly today = DateOnly.FromDateTime(timeProvider.GetLocalNow().LocalDateTime);
+            DateOnly today = DateOnly.FromDateTime(timeProvider.GetLocalDateTime());
 
             DateOnly startDate = (from.HasValue && from.Value > today)
                 ? from.Value

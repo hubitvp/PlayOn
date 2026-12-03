@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PlayOn.Common.Enums;
+using PlayOn.Common.Extensions;
 using PlayOn.Data.Models;
 using PlayOn.Data.RepositoryContract;
 using PlayOn.Services.Constants;
@@ -130,7 +131,7 @@ namespace PlayOn.Services
                     .Failure(AttendanceMessages.MarkEveryPlayer, FormMembers.Players);
             }
 
-            var localDateTime = timeProvider.GetLocalNow().LocalDateTime;
+            var localDateTime = timeProvider.GetLocalDateTime();
 
             var notifications = ApplyAttendance(
                 participants,
@@ -319,7 +320,7 @@ namespace PlayOn.Services
                 .ToDateTime(info.StartsAt)
                 .AddMinutes(info.DurationMinutes);
 
-            if (end > timeProvider.GetLocalNow().LocalDateTime)
+            if (end > timeProvider.GetLocalDateTime())
             {
                 return ServiceResponse<T>.Conflict(AttendanceMessages.MatchNotEnded);
             }

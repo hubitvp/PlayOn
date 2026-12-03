@@ -1,6 +1,7 @@
 ﻿using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using PlayOn.Common.Enums;
+using PlayOn.Common.Extensions;
 using PlayOn.Data.Models;
 using PlayOn.Data.RepositoryContract;
 using PlayOn.Services.Constants;
@@ -84,7 +85,7 @@ namespace PlayOn.Services
                                 return ServiceResponse<JoinMatchResponseModel>.NotFound();
                             }
 
-                            var nowLocal = timeProvider.GetLocalNow().LocalDateTime;
+                            var nowLocal = timeProvider.GetLocalDateTime();
 
                             if (!IsOpenForParticipation(info, nowLocal))
                             {
@@ -262,7 +263,7 @@ namespace PlayOn.Services
                                     .Conflict(ParticipationMessages.OrganiserCannotLeave);
                             }
 
-                            var nowLocal = timeProvider.GetLocalNow().LocalDateTime;
+                            var nowLocal = timeProvider.GetLocalDateTime();
 
                             if (!IsOpenForParticipation(info, nowLocal))
                             {
@@ -426,7 +427,7 @@ namespace PlayOn.Services
         private IQueryable<MatchParticipant> BuildMyMatchesQuery(
             MyMatchesRequestData requestData)
         {
-            var nowLocal = timeProvider.GetLocalNow().LocalDateTime;
+            var nowLocal = timeProvider.GetLocalDateTime();
             var today = DateOnly.FromDateTime(nowLocal);
             var nowTime = TimeOnly.FromDateTime(nowLocal);
 

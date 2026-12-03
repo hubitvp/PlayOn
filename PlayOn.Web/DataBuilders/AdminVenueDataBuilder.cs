@@ -1,4 +1,5 @@
-﻿using PlayOn.Services.Data;
+﻿using PlayOn.Common.Extensions;
+using PlayOn.Services.Data;
 using PlayOn.Services.Data.AdminVenues.RequestData;
 using PlayOn.Services.Data.AdminVenues.ResponseModels;
 using PlayOn.Web.DataBuilders.Formatting;
@@ -89,7 +90,7 @@ public class AdminVenueDataBuilder : AdminDataBuilder
     public AdminVenueFormViewModel
         NewVenueForm()
     {
-        var tomorrow = DateOnly.FromDateTime(timeProvider.GetLocalNow().LocalDateTime).AddDays(1);
+        var tomorrow = DateOnly.FromDateTime(timeProvider.GetLocalDateTime()).AddDays(1);
 
         var result = new AdminVenueFormViewModel
         {

@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PlayOn.Common.Enums;
+using PlayOn.Common.Extensions;
 using PlayOn.Data.Models;
 using PlayOn.Data.RepositoryContract;
 using PlayOn.Services.Contracts;
@@ -55,7 +56,7 @@ namespace PlayOn.Services
         public async Task<ServiceResponse<AdminDashboardResponseModel>>
             GetDashboardAsync()
         {
-            var today = DateOnly.FromDateTime(timeProvider.GetLocalNow().LocalDateTime);
+            var today = DateOnly.FromDateTime(timeProvider.GetLocalDateTime());
 
             var usersCount = await userRepository.Query().CountAsync();
             var activeUsersCount = await userRepository.Query().CountAsync(x => x.IsActive);

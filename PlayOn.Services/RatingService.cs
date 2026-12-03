@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PlayOn.Common.Enums;
+using PlayOn.Common.Extensions;
 using PlayOn.Data.Models;
 using PlayOn.Data.RepositoryContract;
 using PlayOn.Services.Constants;
@@ -122,7 +123,7 @@ namespace PlayOn.Services
                 return ServiceResponse<int>.Failure(entryErrors);
             }
 
-            var nowUtc = timeProvider.GetLocalNow().LocalDateTime;
+            var nowUtc = timeProvider.GetLocalDateTime();
 
             var ratings = entries
                 .Select(x => RatingDataBuilder.RatingToEntity(

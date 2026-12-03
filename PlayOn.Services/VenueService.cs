@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PlayOn.Common.Enums;
+using PlayOn.Common.Extensions;
 using PlayOn.Data.Models;
 using PlayOn.Data.RepositoryContract;
 using PlayOn.Services.Contracts;
@@ -64,7 +65,7 @@ namespace PlayOn.Services
         private IQueryable<Venue> BuildVenueQuery()
         {
             var today = DateOnly.FromDateTime(
-                timeProvider.GetLocalNow().DateTime);
+                timeProvider.GetLocalDateTime());
 
             return venueRepository
                 .Query()

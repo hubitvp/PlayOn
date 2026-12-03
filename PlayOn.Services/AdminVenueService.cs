@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PlayOn.Common.Enums;
+using PlayOn.Common.Extensions;
 using PlayOn.Data.Models;
 using PlayOn.Data.RepositoryContract;
 using PlayOn.Services.Constants;
@@ -315,7 +316,7 @@ namespace PlayOn.Services
         /// <returns>The current local date.</returns>
         private DateOnly Today()
         {
-            return DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime);
+            return DateOnly.FromDateTime(timeProvider.GetLocalDateTime());
         }
 
         /// <summary>

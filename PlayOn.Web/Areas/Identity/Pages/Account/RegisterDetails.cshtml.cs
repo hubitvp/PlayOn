@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using PlayOn.Common.Extensions;
 using PlayOn.Data.Models;
 using System.ComponentModel.DataAnnotations;
 using static PlayOn.Common.EntityConstants.ApplicationUserConstants;
@@ -137,7 +138,7 @@ public class RegisterDetailsModel : PageModel
             PhoneNumber = Input.PhoneNumber.Trim(),
             Address = string.IsNullOrWhiteSpace(Input.Address) ? null : Input.Address.Trim(),
             City = Input.City.Trim(),
-            JoinDate = DateOnly.FromDateTime(_timeProvider.GetLocalNow().LocalDateTime),
+            JoinDate = DateOnly.FromDateTime(_timeProvider.GetLocalDateTime()),
             EmailConfirmed = true,
             PhoneNumberConfirmed = true,
             LockoutEnabled = false,

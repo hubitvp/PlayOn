@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PlayOn.Common.Enums;
+using PlayOn.Common.Extensions;
 using PlayOn.Data.Models;
 using PlayOn.Data.RepositoryContract;
 using PlayOn.Services.Constants;
@@ -111,7 +112,7 @@ namespace PlayOn.Services
             }
 
             var from = searchRequestData.From
-                ?? DateOnly.FromDateTime(timeProvider.GetLocalNow().LocalDateTime);
+                ?? DateOnly.FromDateTime(timeProvider.GetLocalDateTime());
 
             var query = matchRepository
                 .Query()
@@ -218,7 +219,7 @@ namespace PlayOn.Services
         public async Task<ServiceResponse<IReadOnlyList<VenueOptionResponseModel>>>
             GetVenueOptionsAsync(DateOnly? from)
         {
-            var today = DateOnly.FromDateTime(timeProvider.GetLocalNow().LocalDateTime);
+            var today = DateOnly.FromDateTime(timeProvider.GetLocalDateTime());
             var earliestAllowedDate = today.AddDays(MatchBookingRules.MinDaysAhead);
             var fromDate = from.HasValue && from.Value > earliestAllowedDate
                 ? from.Value
@@ -314,7 +315,7 @@ namespace PlayOn.Services
 
             var hasEnded = row.Date
                 .ToDateTime(row.StartsAt)
-                .AddMinutes(row.DurationMinutes) <= timeProvider.GetLocalNow().LocalDateTime;
+                .AddMinutes(row.DurationMinutes) <= timeProvider.GetLocalDateTime();
 
             var response = MatchDataBuilder.MatchDetailsRowToResponseModel(
                 row,
@@ -540,7 +541,7 @@ namespace PlayOn.Services
 
             var match = MatchDataBuilder.MatchCreateToEntity(
                 request,
-                timeProvider.GetLocalNow().LocalDateTime);
+                timeProvider.GetLocalDateTime());
 
             await matchRepository.AddAsync(match);
 
@@ -661,7 +662,7 @@ namespace PlayOn.Services
 
             MatchDataBuilder.MatchCancelApplyToEntity(match, request);
 
-            var localDateTime = timeProvider.GetLocalNow().LocalDateTime;
+            var localDateTime = timeProvider.GetLocalDateTime();
             var reason = request.Reason.Trim();
 
             var recipientIds = await participantRepository
@@ -717,7 +718,7 @@ namespace PlayOn.Services
         /// <returns>True if the date is earlier than today plus the minimum days ahead; otherwise false.</returns>
         private bool IsTimeLocked(DateOnly date)
         {
-            DateOnly today = DateOnly.FromDateTime(timeProvider.GetLocalNow().LocalDateTime);
+            DateOnly today = DateOnly.FromDateTime(timeProvider.GetLocalDateTime());
 
             return date < today.AddDays(MatchBookingRules.MinDaysAhead);
         }
