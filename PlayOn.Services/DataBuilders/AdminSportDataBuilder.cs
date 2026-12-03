@@ -15,7 +15,7 @@ public static class AdminSportDataBuilder
     /// Creates a query projection from a sport to a row with usage counts.
     /// </summary>
     /// <returns>An expression that projects a sport to an admin sport row.</returns>
-    internal static Expression<Func<Sport, AdminSportRow>>
+    public static Expression<Func<Sport, AdminSportRow>>
         SportProjection()
     {
         return source => new AdminSportRow
@@ -36,7 +36,7 @@ public static class AdminSportDataBuilder
     /// </summary>
     /// <param name="source">The sport row.</param>
     /// <returns>The sport response model.</returns>
-    internal static AdminSportResponseModel
+    public static AdminSportResponseModel
         SportToResponseModel(AdminSportRow source)
     {
         var result = new AdminSportResponseModel

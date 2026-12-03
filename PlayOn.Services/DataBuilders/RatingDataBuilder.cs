@@ -15,7 +15,7 @@ public static class RatingDataBuilder
     /// Creates a projection from a match to the information needed for rating.
     /// </summary>
     /// <returns>The projection expression.</returns>
-    internal static Expression<Func<Match, RatingInfoRow>>
+    public static Expression<Func<Match, RatingInfoRow>>
         RatingInfoProjection()
     {
         return source => new RatingInfoRow

@@ -16,7 +16,7 @@ public static class AttendanceDataBuilder
     /// Creates a projection from a match to the attendance information row, including venue, date, time and duration.
     /// </summary>
     /// <returns>An expression projecting a match to an attendance information row.</returns>
-    internal static Expression<Func<Match, AttendanceInfoRow>>
+    public static Expression<Func<Match, AttendanceInfoRow>>
         AttendanceInfoProjection()
     {
         return source => new AttendanceInfoRow
@@ -55,7 +55,7 @@ public static class AttendanceDataBuilder
     /// <param name="info">The match information row.</param>
     /// <param name="players">The players on the attendance sheet.</param>
     /// <returns>The attendance response model.</returns>
-    internal static AttendanceResponseModel
+    public static AttendanceResponseModel
         AttendanceToResponseModel(
             AttendanceInfoRow info,
             IReadOnlyList<AttendancePlayerResponseModel> players)

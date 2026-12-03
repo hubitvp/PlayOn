@@ -14,7 +14,7 @@ public static class AdminUserDataBuilder
     /// Creates a query projection from a user to an admin user row.
     /// </summary>
     /// <returns>An expression that projects a user to an admin user row.</returns>
-    internal static Expression<Func<ApplicationUser, AdminUserRow>>
+    public static Expression<Func<ApplicationUser, AdminUserRow>>
         UserProjection()
     {
         return source => new AdminUserRow
@@ -35,7 +35,7 @@ public static class AdminUserDataBuilder
     /// <param name="source">The user row.</param>
     /// <param name="isAdministrator">Whether the user holds the administrator role.</param>
     /// <returns>The user response model.</returns>
-    internal static AdminUserResponseModel
+    public static AdminUserResponseModel
         UserToResponseModel(
             AdminUserRow source,
             bool isAdministrator)

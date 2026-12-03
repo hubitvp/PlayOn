@@ -14,7 +14,7 @@ public static class PlayerDataBuilder
     /// Creates a projection from a user to the basic player row.
     /// </summary>
     /// <returns>The projection expression.</returns>
-    internal static Expression<Func<ApplicationUser, PlayerRow>>
+    public static Expression<Func<ApplicationUser, PlayerRow>>
         PlayerRowProjection()
     {
         return source => new PlayerRow
@@ -72,7 +72,7 @@ public static class PlayerDataBuilder
     /// <param name="recentRatings">The visible rated comments (capped in number, not ordered by date).</param>
     /// <param name="isOwnProfile">Whether the viewer is the profile owner.</param>
     /// <returns>The profile response model.</returns>
-    internal static PlayerProfileResponseModel
+    public static PlayerProfileResponseModel
         PlayerToProfileResponseModel(
             PlayerRow source,
             int attended,
@@ -110,7 +110,7 @@ public static class PlayerDataBuilder
     /// <param name="source">The player row.</param>
     /// <param name="skills">The skill options for every sport.</param>
     /// <returns>The edit response model.</returns>
-    internal static PlayerEditResponseModel
+    public static PlayerEditResponseModel
         PlayerToEditResponseModel(
             PlayerRow source,
             IReadOnlyList<PlayerSkillOptionResponseModel> skills)

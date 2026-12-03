@@ -15,7 +15,7 @@ public static class AdminVenueDataBuilder
     /// Creates a query projection from a venue to a row that includes booking state and the booked match title.
     /// </summary>
     /// <returns>An expression that projects a venue to an admin venue row.</returns>
-    internal static Expression<Func<Venue, AdminVenueRow>>
+    public static Expression<Func<Venue, AdminVenueRow>>
         VenueProjection()
     {
         return source => new AdminVenueRow
@@ -39,7 +39,7 @@ public static class AdminVenueDataBuilder
     /// </summary>
     /// <param name="source">The venue row.</param>
     /// <returns>The venue response model.</returns>
-    internal static AdminVenueResponseModel
+    public static AdminVenueResponseModel
         VenueToResponseModel(AdminVenueRow source)
     {
         var result = new AdminVenueResponseModel

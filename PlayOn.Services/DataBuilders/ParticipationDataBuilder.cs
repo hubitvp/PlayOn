@@ -15,7 +15,7 @@ public static class ParticipationDataBuilder
     /// Creates a projection from a match to the join information used by participation rules.
     /// </summary>
     /// <returns>The projection expression.</returns>
-    internal static Expression<Func<Match, JoinInfoRow>>
+    public static Expression<Func<Match, JoinInfoRow>>
         JoinInfoProjection()
     {
         return source => new JoinInfoRow

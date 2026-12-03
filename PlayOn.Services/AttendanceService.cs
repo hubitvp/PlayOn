@@ -319,7 +319,7 @@ namespace PlayOn.Services
                 .ToDateTime(info.StartsAt)
                 .AddMinutes(info.DurationMinutes);
 
-            if (end > timeProvider.GetLocalNow().DateTime)
+            if (end > timeProvider.GetLocalNow().LocalDateTime)
             {
                 return ServiceResponse<T>.Conflict(AttendanceMessages.MatchNotEnded);
             }
