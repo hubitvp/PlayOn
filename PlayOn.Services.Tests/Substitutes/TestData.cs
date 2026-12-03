@@ -1,8 +1,7 @@
-﻿using PlayOn.Common.Enums;
+using PlayOn.Common.Enums;
 using PlayOn.Data.Models;
-using PlayOn.Services.Tests.Fakes;
 
-namespace PlayOn.Services.Tests.Builders;
+namespace PlayOn.Services.Tests.Substitutes;
 
 /// <summary>
 /// Builds entities with their navigation properties wired up. The services run their queries against
@@ -15,7 +14,7 @@ internal static class TestData
     /// <summary>The fixed local "now" of <see cref="TestTimeProvider"/>.</summary>
     public static DateTime Now => TestTimeProvider.DefaultLocalNow;
 
-    /// <summary>The fixed local "today" of <see cref="TestTimeProvider"/>.</summary>
+    /// <summary>The fixed local "today" of <see cref="FakeTimeProvider"/>.</summary>
     public static DateOnly Today => DateOnly.FromDateTime(Now);
 
     public static string Unique(string prefix) => $"{prefix} {Interlocked.Increment(ref counter)}";
@@ -45,6 +44,7 @@ internal static class TestData
         };
     }
 
+    /// <summary>Provides NewSport behavior.</summary>
     public static Sport NewSport(
         string? name = null,
         SportIcon icon = SportIcon.Football,
@@ -86,6 +86,7 @@ internal static class TestData
         return court;
     }
 
+    /// <summary>Provides LinkCourtToSport behavior.</summary>
     public static CourtSport LinkCourtToSport(Court court, Sport sport)
     {
         var link = new CourtSport
@@ -102,6 +103,7 @@ internal static class TestData
         return link;
     }
 
+    /// <summary>Provides NewVenue behavior.</summary>
     public static Venue NewVenue(
         DateOnly? date = null,
         TimeOnly? startsAt = null,
@@ -186,6 +188,7 @@ internal static class TestData
         return match;
     }
 
+    /// <summary>Provides AddParticipant behavior.</summary>
     public static MatchParticipant AddParticipant(
         Match match,
         ApplicationUser user,
@@ -213,4 +216,70 @@ internal static class TestData
         return participant;
     }
 
+    /// <summary>Provides NewRating behavior.</summary>
+    public static PlayerRating NewRating(
+        Match match,
+        ApplicationUser rater,
+        ApplicationUser rated,
+        int score = 5,
+        string? comment = null,
+        bool isHidden = false)
+    {
+        var rating = new PlayerRating
+        {
+            MatchId = match.Id,
+            Match = match,
+            RaterId = rater.Id,
+            Rater = rater,
+            RatedUserId = rated.Id,
+            RatedUser = rated,
+            Score = score,
+            Comment = comment,
+            IsHidden = isHidden
+        };
+
+        match.Ratings.Add(rating);
+
+        return rating;
+    }
+
+    /// <summary>Provides NewNotification behavior.</summary>
+    public static Notification NewNotification(
+        ApplicationUser user,
+        DateTime? createdOn = null,
+        bool isRead = false,
+        NotificationType type = NotificationType.MatchConfirmed,
+        string? message = null,
+        Guid? matchId = null)
+    {
+        return new Notification
+        {
+            Id = Guid.NewGuid(),
+            UserId = user.Id,
+            User = user,
+            Type = type,
+            Message = message ?? Unique("Message"),
+            MatchId = matchId,
+            IsRead = isRead,
+            CreatedOn = createdOn ?? Now.AddHours(-1)
+        };
+    }
+
+    /// <summary>Provides NewPreference behavior.</summary>
+    public static SportPreference NewPreference(ApplicationUser user, Sport sport, SkillLevel level)
+    {
+        var preference = new SportPreference
+        {
+            UserId = user.Id,
+            User = user,
+            SportId = sport.Id,
+            Sport = sport,
+            SkillLevel = level
+        };
+
+        sport.Preferences.Add(preference);
+
+        return preference;
+    }
 }
+
