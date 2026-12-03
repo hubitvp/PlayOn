@@ -1,7 +1,5 @@
-using Microsoft.EntityFrameworkCore;
 using PlayOn.Common.Enums;
 using PlayOn.Data;
-using PlayOn.Data.Models;
 using PlayOn.Services.Contracts;
 using PlayOn.Services.Data;
 using PlayOn.Services.Tests.Substitutes;

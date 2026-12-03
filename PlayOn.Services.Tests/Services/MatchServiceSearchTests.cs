@@ -1,14 +1,13 @@
-using PlayOn.Services.Contracts;
-using PlayOn.Data;
-using Microsoft.EntityFrameworkCore;
 using PlayOn.Common.ApplicationConstants;
 using PlayOn.Common.Enums;
+using PlayOn.Data;
 using PlayOn.Data.Models;
 using PlayOn.Services.Constants;
-using System.Globalization;
+using PlayOn.Services.Contracts;
 using PlayOn.Services.Data;
 using PlayOn.Services.Data.Match.RequestData;
 using PlayOn.Services.Tests.Substitutes;
+using System.Globalization;
 
 namespace PlayOn.Services.Tests.Services;
 

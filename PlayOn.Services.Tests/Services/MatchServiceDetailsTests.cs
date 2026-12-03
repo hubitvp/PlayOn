@@ -1,9 +1,8 @@
+using PlayOn.Common.Enums;
+using PlayOn.Data;
+using PlayOn.Data.Models;
 using PlayOn.Services.Constants;
 using PlayOn.Services.Contracts;
-using PlayOn.Data;
-using Microsoft.EntityFrameworkCore;
-using PlayOn.Common.Enums;
-using PlayOn.Data.Models;
 using PlayOn.Services.Data;
 using PlayOn.Services.Tests.Substitutes;
 
@@ -415,7 +414,7 @@ public sealed class MatchServiceDetailsTests : PlayOnServiceTest
         var match = AddMatch(dbContext, status: MatchStatus.Cancelled);
         match.CancelReason = "Field is flooded";
         dbContext.SaveChanges();
-var details = await DetailsAsync(matchService, match, null);
+        var details = await DetailsAsync(matchService, match, null);
 
         Assert.AreEqual("Field is flooded", details.CancelReason);
     }

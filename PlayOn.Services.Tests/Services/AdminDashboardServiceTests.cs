@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using PlayOn.Common.Enums;
 using PlayOn.Data;
 using PlayOn.Data.Models;

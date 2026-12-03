@@ -717,7 +717,7 @@ public sealed class AdminVenueServiceTests : PlayOnServiceTest
         Assert.AreEqual(new TimeOnly(20, 0), venue.StartsAt);
         Assert.AreEqual(new TimeOnly(9, 0), venue.OpensAt);
         Assert.AreEqual(new TimeOnly(22, 0), venue.ClosesAt);
-        
+
     }
 
     // ---------------- DeleteAsync / RestoreAsync ----------------
@@ -778,7 +778,7 @@ public sealed class AdminVenueServiceTests : PlayOnServiceTest
         Assert.IsTrue(venue.IsDeleted);
         Assert.AreEqual(1, await dbContext.Venues.AsNoTracking().CountAsync());
         Assert.IsTrue(await dbContext.Venues.AsNoTracking().Where(x => x.Id == venue.Id).Select(x => x.IsDeleted).SingleAsync());
-        
+
     }
 
     /// <summary>Verifies RestoreAsync EmptyOrUnknownId ReturnsNotFound behavior.</summary>
@@ -820,6 +820,6 @@ public sealed class AdminVenueServiceTests : PlayOnServiceTest
 
         ResponseAssert.IsSuccess(response);
         Assert.IsFalse(await dbContext.Venues.AsNoTracking().Where(x => x.Id == venue.Id).Select(x => x.IsDeleted).SingleAsync());
-        
+
     }
 }

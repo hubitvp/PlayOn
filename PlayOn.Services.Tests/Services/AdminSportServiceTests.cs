@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using PlayOn.Common.ApplicationConstants;
 using PlayOn.Common.Enums;
 using PlayOn.Data;
-using PlayOn.Data.Models;
 using PlayOn.Services.Constants;
 using PlayOn.Services.Contracts;
 using PlayOn.Services.Data;

@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
-using PlayOn.Data;
-using PlayOn.Services.Contracts;
 using PlayOn.Common.ApplicationConstants;
 using PlayOn.Common.EntityConstants;
 using PlayOn.Common.Enums;
+using PlayOn.Data;
 using PlayOn.Data.Models;
 using PlayOn.Services.Constants;
+using PlayOn.Services.Contracts;
 using PlayOn.Services.Data;
 using PlayOn.Services.Data.Players.RequestData;
 using PlayOn.Services.Tests.Substitutes;

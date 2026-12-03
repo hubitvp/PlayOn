@@ -304,7 +304,7 @@ public static class MatchDataBuilder
     /// Creates a projection from a court to a court option, including the supported sport identifiers.
     /// </summary>
     /// <returns>An expression projecting a court to a court option.</returns>
-    internal static Expression<Func<Court, CourtOptionResponseModel>> CourtToCourtOptionProjection()
+    public static Expression<Func<Court, CourtOptionResponseModel>> CourtToCourtOptionProjection()
     {
         return source => new CourtOptionResponseModel
         {

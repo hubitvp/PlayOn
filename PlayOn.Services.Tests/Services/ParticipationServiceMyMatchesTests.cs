@@ -1,7 +1,7 @@
-using PlayOn.Data;
-using PlayOn.Services.Contracts;
 using PlayOn.Common.Enums;
+using PlayOn.Data;
 using PlayOn.Data.Models;
+using PlayOn.Services.Contracts;
 using PlayOn.Services.Data;
 using PlayOn.Services.Data.Participation.RequestData;
 using PlayOn.Services.Tests.Substitutes;
