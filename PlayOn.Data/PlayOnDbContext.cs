@@ -9,9 +9,7 @@ namespace PlayOn.Data
     /// The Entity Framework Core database context of the PlayOn application.
     /// Extends the ASP.NET Core Identity context with the application's domain entities.
     /// </summary>
-    /// <param name="options">The options used to configure the context.</param>
-    public class PlayOnDbContext(DbContextOptions<PlayOnDbContext> options)
-        : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>(options)
+    public class PlayOnDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>
     {
         /// <summary>
         /// Sports that can be played on the platform.
@@ -62,6 +60,15 @@ namespace PlayOn.Data
         /// Scheduled events linking a match to a sport, court and venue.
         /// </summary>
         public virtual DbSet<Event> Events { get; set; } = null!;
+
+        /// <param name="options">The options used to configure the context.</param>
+        public PlayOnDbContext(DbContextOptions<PlayOnDbContext> options) : base(options)
+        {
+        }
+
+        public PlayOnDbContext(DbContextOptions options) : base(options)
+        {
+        }
 
         /// <summary>
         /// Configures the entity model by applying the Identity defaults
