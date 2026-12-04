@@ -1,4 +1,5 @@
 ﻿using PlayOn.Common.Enums;
+using PlayOn.Common.Validation;
 using System.ComponentModel.DataAnnotations;
 using static PlayOn.Common.EntityConstants.ApplicationUserConstants;
 
@@ -13,6 +14,7 @@ namespace PlayOn.Services.Data.Players.RequestData
         /// Identifier of the user whose profile is updated.
         /// </summary>
         [Required]
+        [NotEmptyGuid]
         public Guid UserId { get; set; }
 
         /// <summary>

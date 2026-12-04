@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using PlayOn.Common.Validation;
+using System.ComponentModel.DataAnnotations;
 
 namespace PlayOn.Services.Data.Ratings.RequestData
 {
@@ -10,12 +11,14 @@ namespace PlayOn.Services.Data.Ratings.RequestData
         /// <summary>
         /// Identifier of the match the players are rated for.
         /// </summary>
+        [NotEmptyGuid]
         public Guid MatchId { get; set; }
 
         /// <summary>
         /// Identifier of the user giving the ratings.
         /// </summary>
         [Required]
+        [NotEmptyGuid]
         public Guid RaterId { get; set; }
 
         /// <summary>

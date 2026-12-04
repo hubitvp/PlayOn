@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using PlayOn.Common.Validation;
+using System.ComponentModel.DataAnnotations;
 
 namespace PlayOn.Services.Data.Attendance.RequestData
 {
@@ -10,12 +11,14 @@ namespace PlayOn.Services.Data.Attendance.RequestData
         /// <summary>
         /// Identifier of the match to record attendance for.
         /// </summary>
+        [NotEmptyGuid]
         public Guid MatchId { get; set; }
 
         /// <summary>
         /// Identifier of the user recording the attendance.
         /// </summary>
         [Required]
+        [NotEmptyGuid]
         public Guid ActorId { get; set; }
 
         /// <summary>

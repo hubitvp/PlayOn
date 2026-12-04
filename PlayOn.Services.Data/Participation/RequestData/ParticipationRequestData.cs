@@ -1,4 +1,5 @@
 ﻿using PlayOn.Common.Enums;
+using PlayOn.Common.Validation;
 using System.ComponentModel.DataAnnotations;
 
 namespace PlayOn.Services.Data.Participation.RequestData
@@ -11,12 +12,14 @@ namespace PlayOn.Services.Data.Participation.RequestData
         /// <summary>
         /// Identifier of the match to join or leave.
         /// </summary>
+        [NotEmptyGuid]
         public Guid MatchId { get; set; }
 
         /// <summary>
         /// Identifier of the user joining or leaving the match.
         /// </summary>
         [Required]
+        [NotEmptyGuid]
         public Guid UserId { get; set; }
     }
 
@@ -29,6 +32,7 @@ namespace PlayOn.Services.Data.Participation.RequestData
         /// Identifier of the user whose matches are listed.
         /// </summary>
         [Required]
+        [NotEmptyGuid]
         public Guid UserId { get; set; }
 
         /// <summary>

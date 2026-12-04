@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using PlayOn.Common.Validation;
+using System.ComponentModel.DataAnnotations;
 
 namespace PlayOn.Services.Data.Match.RequestData
 {
@@ -11,12 +12,14 @@ namespace PlayOn.Services.Data.Match.RequestData
         /// Identifier of the match to update.
         /// </summary>
         [Required]
+        [NotEmptyGuid]
         public Guid MatchId { get; set; }
 
         /// <summary>
         /// Identifier of the user updating the match.
         /// </summary>
         [Required]
+        [NotEmptyGuid]
         public Guid UserId { get; set; }
 
         /// <summary>
