@@ -101,11 +101,6 @@ namespace PlayOn.Services
                 return ServiceResponse<Guid>.Failure(errors);
             }
 
-            if (request.MatchId == Guid.Empty)
-            {
-                return ServiceResponse<Guid>.NotFound();
-            }
-
             var info = await GetInfoAsync(request.MatchId);
 
             var failure = CheckAccess<Guid>(info, request.ActorId, request.ActorIsAdmin);

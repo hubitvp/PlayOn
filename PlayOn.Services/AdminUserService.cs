@@ -61,13 +61,6 @@ namespace PlayOn.Services
                 return ServiceResponse<PageResult<AdminUserResponseModel>>.Failure(errors);
             }
 
-            if (!Enum.IsDefined(inputRequestData.Status))
-            {
-                return ServiceResponse<PageResult<AdminUserResponseModel>>.Failure(
-                    ValidationMessages.InvalidStatusFilter,
-                    nameof(inputRequestData.Status));
-            }
-
             var query = userRepository.Query();
 
             var term = inputRequestData.Search?.Trim();
@@ -128,11 +121,6 @@ namespace PlayOn.Services
                 return ServiceResponse<Guid>.Failure(errors);
             }
 
-            if (request.UserId == Guid.Empty)
-            {
-                return ServiceResponse<Guid>.NotFound();
-            }
-
             if (!request.IsActive && request.UserId == request.ActorId)
             {
                 return ServiceResponse<Guid>.Conflict(AdminUserMessages.CannotDeactivateSelf);
@@ -179,11 +167,6 @@ namespace PlayOn.Services
             if (errors.Any())
             {
                 return ServiceResponse<Guid>.Failure(errors);
-            }
-
-            if (request.UserId == Guid.Empty)
-            {
-                return ServiceResponse<Guid>.NotFound();
             }
 
             if (!request.IsAdministrator && request.UserId == request.ActorId)

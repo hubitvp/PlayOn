@@ -199,7 +199,7 @@ namespace PlayOn.Services
         /// Gets all sports as options ordered by name.
         /// </summary>
         /// <returns>A response with the sport options.</returns>
-        public async Task<ServiceResponse<IReadOnlyList<SportOptionResponseModel>>>
+        public virtual async Task<ServiceResponse<IReadOnlyList<SportOptionResponseModel>>>
             GetSportOptionsAsync()
         {
             var sportOptions = await sportRepository
@@ -216,7 +216,7 @@ namespace PlayOn.Services
         /// </summary>
         /// <param name="from">The earliest date wanted, or null for the minimum allowed date.</param>
         /// <returns>A response with the venue slot options ordered by date and start time.</returns>
-        public async Task<ServiceResponse<IReadOnlyList<VenueOptionResponseModel>>>
+        public virtual async Task<ServiceResponse<IReadOnlyList<VenueOptionResponseModel>>>
             GetVenueOptionsAsync(DateOnly? from)
         {
             var today = DateOnly.FromDateTime(timeProvider.GetLocalDateTime());
@@ -241,7 +241,7 @@ namespace PlayOn.Services
         /// Gets all courts, with their supported sports, as options ordered by name.
         /// </summary>
         /// <returns>A response with the court options.</returns>
-        public async Task<ServiceResponse<IReadOnlyList<CourtOptionResponseModel>>>
+        public virtual async Task<ServiceResponse<IReadOnlyList<CourtOptionResponseModel>>>
             GetCourtOptionsAsync()
         {
             var courtOptions = await courtRepository
@@ -258,7 +258,7 @@ namespace PlayOn.Services
         /// </summary>
         /// <param name="from">The earliest venue date wanted, or null for the default.</param>
         /// <returns>A response with the combined options, or the first failure.</returns>
-        public async Task<ServiceResponse<MatchOptionsResponseModel>>
+        public virtual async Task<ServiceResponse<MatchOptionsResponseModel>>
             GetOptionsAsync(DateOnly? from)
         {
             var sportOptions = await GetSportOptionsAsync();

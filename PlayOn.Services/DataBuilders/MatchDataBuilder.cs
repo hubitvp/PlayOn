@@ -105,14 +105,29 @@ public static class MatchDataBuilder
         bool isOpenForChanges,
         bool hasEnded)
     {
-        var currentStatus = userId == null
-            ? (ParticipantStatus?)null
-            : source.Participants
-                .Where(x => x.UserId == userId)
+        ParticipantStatus? currentStatus = null;
+
+        if (userId.HasValue)
+        {
+            Guid viewerId = userId.Value;
+
+            currentStatus = source.Participants
+                .Where(x => x.UserId == viewerId)
                 .Select(x => (ParticipantStatus?)x.Status)
                 .SingleOrDefault();
+        }
 
-        var isOrganiser = userId != null && userId == source.OrganiserId;
+        bool isOrganiser = false;
+
+        if (userId.HasValue)
+        {
+            Guid organiserId = userId.Value;
+
+            if (organiserId == source.OrganiserId)
+            {
+                isOrganiser = true;
+            }
+        }
 
         var isActive = currentStatus == ParticipantStatus.Joined
             || currentStatus == ParticipantStatus.Waitlisted;

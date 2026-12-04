@@ -52,13 +52,6 @@ namespace PlayOn.Services
                 return ServiceResponse<PageResult<AdminVenueResponseModel>>.Failure(errors);
             }
 
-            if (!Enum.IsDefined(inputRequestData.Status))
-            {
-                return ServiceResponse<PageResult<AdminVenueResponseModel>>.Failure(
-                    ValidationMessages.InvalidStatusFilter,
-                    nameof(inputRequestData.Status));
-            }
-
             var query = venueRepository.Query();
 
             var term = inputRequestData.Search?.Trim();
@@ -185,11 +178,6 @@ namespace PlayOn.Services
             if (errors.Any())
             {
                 return ServiceResponse<Guid>.Failure(errors);
-            }
-
-            if (request.VenueId == Guid.Empty)
-            {
-                return ServiceResponse<Guid>.NotFound();
             }
 
             var venue = await venueRepository

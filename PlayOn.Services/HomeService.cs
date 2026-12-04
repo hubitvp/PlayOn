@@ -44,9 +44,10 @@ namespace PlayOn.Services
         /// <param name="searchRequestData">The search filters (sport, city, start date).</param>
         /// <param name="pageRequestData">The requested page number and page size.</param>
         /// <returns>A response with the home model on success, or the validation errors of the failed step.</returns>
-        public async Task<ServiceResponse<HomeResponseModel>> GetMainResponseModelAsync(
-            HomeSearchRequestData searchRequestData,
-            PageRequestData pageRequestData)
+        public async Task<ServiceResponse<HomeResponseModel>>
+            GetMainResponseModelAsync(
+                HomeSearchRequestData searchRequestData,
+                PageRequestData pageRequestData)
         {
             var pageResponse = await GetSinglePageAsync(
                 searchRequestData,
@@ -119,7 +120,7 @@ namespace PlayOn.Services
         /// Retrieves all sports ordered by name for use as filter options.
         /// </summary>
         /// <returns>A successful response with the sport options ordered by name.</returns>
-        public async Task<ServiceResponse<IReadOnlyList<HomeSportOptionsResponseModel>>>
+        public virtual async Task<ServiceResponse<IReadOnlyList<HomeSportOptionsResponseModel>>>
             GetSportOptionsAsync()
         {
             var sports = await sportRepository

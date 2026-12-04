@@ -69,7 +69,7 @@ namespace PlayOn.Services
         /// <param name="userId">The identifier of the user.</param>
         /// <param name="pageRequestData">The requested page number and page size.</param>
         /// <returns>A successful response with the page of notifications.</returns>
-        public async Task<ServiceResponse<PageResult<NotificationResponseModelData>>>
+        public virtual async Task<ServiceResponse<PageResult<NotificationResponseModelData>>>
             GetSinglePageAsync(
                 Guid userId,
                 PageRequestData pageRequestData)
@@ -91,7 +91,7 @@ namespace PlayOn.Services
         /// </summary>
         /// <param name="userId">The identifier of the user.</param>
         /// <returns>A successful response with the number of unread notifications.</returns>
-        public async Task<ServiceResponse<int>>
+        public virtual async Task<ServiceResponse<int>>
             GetUnreadCountAsync(Guid userId)
         {
             var unreadCount = await notificationRepository

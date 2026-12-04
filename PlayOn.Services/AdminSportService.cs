@@ -157,11 +157,6 @@ namespace PlayOn.Services
                 return ServiceResponse<Guid>.Failure(errors);
             }
 
-            if (request.SportId == Guid.Empty)
-            {
-                return ServiceResponse<Guid>.NotFound();
-            }
-
             var sport = await sportRepository
                 .Query(asNoTracking: false)
                 .SingleOrDefaultAsync(x => x.Id == request.SportId);
