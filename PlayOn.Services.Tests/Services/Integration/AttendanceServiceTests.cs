@@ -158,15 +158,15 @@ public sealed partial class AttendanceServiceTests : PlayOnServiceTest
         ResponseAssert.IsInvalid(response, AttendanceMessages.MarkEveryPlayer);
     }
 
-    /// <summary>Verifies SubmitAsync EmptyMatchId ReturnsNotFound behavior.</summary>
+    /// <summary>Verifies SubmitAsync EmptyMatchId IsInvalid behavior.</summary>
     [TestMethod]
-    public async Task SubmitAsync_EmptyMatchId_ReturnsNotFound()
+    public async Task SubmitAsync_EmptyMatchId_IsInvalid()
     {
         var match = AddEndedMatch();
         var request = Request(match, Organiser.Id, false, (stranger, true));
         request.MatchId = Guid.Empty;
 
-        ResponseAssert.HasStatus(await CreateService().SubmitAsync(request), ServiceStatus.NotFound);
+        ResponseAssert.IsInvalidInput(await CreateService().SubmitAsync(request));
     }
 
     /// <summary>Verifies SubmitAsync AppliesTheSameAccessRulesAsGet behavior.</summary>

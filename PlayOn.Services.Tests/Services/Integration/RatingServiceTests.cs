@@ -9,7 +9,7 @@ using PlayOn.Services.Data;
 using PlayOn.Services.Data.Ratings.RequestData;
 using PlayOn.Services.Tests.Substitutes;
 
-namespace PlayOn.Services.Tests.Services;
+namespace PlayOn.Services.Tests.Services.Integration;
 
 /// <summary>Provides tests for RatingServiceTests.</summary>
 [TestClass]

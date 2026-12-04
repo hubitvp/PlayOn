@@ -3,6 +3,7 @@ using Moq;
 using PlayOn.Common.Enums;
 using PlayOn.Data.Models;
 using PlayOn.Data.RepositoryContract;
+using PlayOn.Services.Tests.Services.Integration;
 using PlayOn.Services.Tests.Substitutes;
 using Match = PlayOn.Data.Models.Match;
 

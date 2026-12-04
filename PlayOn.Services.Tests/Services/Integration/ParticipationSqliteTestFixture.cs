@@ -15,7 +15,7 @@ using System.Data.Common;
 using System.Linq.Expressions;
 using Match = PlayOn.Data.Models.Match;
 
-namespace PlayOn.Services.Tests.Services;
+namespace PlayOn.Services.Tests.Services.Integration;
 
 /// <summary>Provides test support for ParticipationSqliteTestFixture.</summary>
 public sealed class ParticipationSqliteTestFixture : IDisposable

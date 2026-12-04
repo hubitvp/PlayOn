@@ -9,7 +9,7 @@ using PlayOn.Services.Data.Match.RequestData;
 using PlayOn.Services.Tests.Substitutes;
 using System.Globalization;
 
-namespace PlayOn.Services.Tests.Services;
+namespace PlayOn.Services.Tests.Services.Integration;
 
 /// <summary>Provides tests for MatchServiceSearchTests.</summary>
 [TestClass]

@@ -5,7 +5,7 @@ using PlayOn.Services.Constants;
 using PlayOn.Services.Contracts;
 using PlayOn.Services.Tests.Substitutes;
 
-namespace PlayOn.Services.Tests.Services;
+namespace PlayOn.Services.Tests.Services.Integration;
 
 /// <summary>Provides tests for MatchServiceOptionsTests.</summary>
 [TestClass]
