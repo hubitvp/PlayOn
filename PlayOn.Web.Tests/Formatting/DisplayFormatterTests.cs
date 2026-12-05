@@ -1,5 +1,5 @@
-using System.Globalization;
 using PlayOn.Web.DataBuilders.Formatting;
+using System.Globalization;
 
 namespace PlayOn.Web.Tests.Formatting;
 
