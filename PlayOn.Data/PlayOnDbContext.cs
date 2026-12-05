@@ -66,9 +66,6 @@ namespace PlayOn.Data
         {
         }
 
-        public PlayOnDbContext(DbContextOptions options) : base(options)
-        {
-        }
 
         /// <summary>
         /// Configures the entity model by applying the Identity defaults
