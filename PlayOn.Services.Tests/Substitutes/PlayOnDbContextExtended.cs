@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using PlayOn.Data;
 using PlayOn.Data.Models;
 
@@ -9,10 +10,24 @@ namespace PlayOn.Services.Tests.Substitutes
     {
         /// <summary>Initializes a new instance of PlayOnDbContextExtended.</summary>
         public PlayOnDbContextExtended(DbContextOptions<PlayOnDbContextExtended> options)
-            : base(options)
+            : base(ConvertOptions(options))
         {
         }
 
+        private static DbContextOptions<PlayOnDbContext>
+            ConvertOptions(
+                DbContextOptions<PlayOnDbContextExtended> options)
+        {
+            var builder = new DbContextOptionsBuilder<PlayOnDbContext>();
+
+            foreach (var extension in options.Extensions)
+            {
+                ((IDbContextOptionsBuilderInfrastructure)builder)
+                    .AddOrUpdateExtension(extension);
+            }
+
+            return builder.Options;
+        }
         /// <summary>Verifies OnModelCreating behavior.</summary>
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
