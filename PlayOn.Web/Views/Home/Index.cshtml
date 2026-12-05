@@ -36,7 +36,7 @@
                     <div class="input-group input-group-lg">
                         <input asp-for="From"
                                name="from"
-                               type="date"
+                               type="text"
                                placeholder="dd/mm/yyyy"
                                class="form-control form-control-lg"
                                data-date-picker data-date-picker-button="#fromToggle" />
@@ -108,4 +108,5 @@ else
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script src="~/lib/flatpickr/dist/flatpickr.min.js" asp-append-version="true"></script>
+    <script src="~/js/date-picker.js" asp-append-version="true"></script>
 }
