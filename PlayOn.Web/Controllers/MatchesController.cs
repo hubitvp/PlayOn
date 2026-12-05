@@ -18,7 +18,6 @@ namespace PlayOn.Web.Controllers
     public class MatchesController : BaseController
     {
         private readonly IMatchService matchService;
-        private readonly ISportService sportService;
         private readonly IAttendanceService attendanceService;
         private readonly MatchDataBuilder matchDataBuilder;
 
@@ -27,14 +26,12 @@ namespace PlayOn.Web.Controllers
         /// </summary>
         public MatchesController(
             IMatchService matchService,
-            ISportService sportService,
             IAttendanceService attendanceService,
             MatchDataBuilder matchDataBuilder,
             UserManager<ApplicationUser> userManager)
             : base(userManager)
         {
             this.matchService = matchService;
-            this.sportService = sportService;
             this.attendanceService = attendanceService;
             this.matchDataBuilder = matchDataBuilder;
         }
