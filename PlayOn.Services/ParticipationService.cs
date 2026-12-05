@@ -437,8 +437,6 @@ namespace PlayOn.Services
                     && !x.Match.IsDeleted
                     && x.Match.Event != null);
 
-            var badrgf = participationQuery.ToList();
-
             return requestData.Tab switch
             {
                 MyMatchesTab.Upcoming => ApplyUpcomingTab(
