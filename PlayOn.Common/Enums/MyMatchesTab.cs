@@ -2,9 +2,9 @@
 {
     public enum MyMatchesTab
     {
-        Upcoming,
-        Waitlist,
-        Past,
-        Cancelled
+        Upcoming = 0,
+        Waitlist = 1,
+        Past = 2,
+        Cancelled = 3
     }
 }

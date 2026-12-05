@@ -2,8 +2,8 @@
 {
     public enum UserStatusFilter
     {
-        All,
-        Active,
-        Inactive
+        All = 0,
+        Active = 1,
+        Inactive = 2
     }
 }

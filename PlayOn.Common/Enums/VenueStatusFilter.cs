@@ -2,9 +2,9 @@
 {
     public enum VenueStatusFilter
     {
-        All,
-        Free,
-        Booked,
-        Deleted
+        All = 0,
+        Free = 1,
+        Booked = 2,
+        Deleted = 3
     }
 }

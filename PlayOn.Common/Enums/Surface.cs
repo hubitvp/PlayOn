@@ -3,11 +3,11 @@
 
     public enum Surface
     {
-        Grass,
-        Artificial,
-        Hardwood,
-        Clay,
-        Sand,
-        Concrete
+        Grass = 0,
+        Artificial = 1,
+        Hardwood = 2,
+        Clay = 3,
+        Sand = 4,
+        Concrete = 5
     }
 }

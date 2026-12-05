@@ -3,10 +3,10 @@
 
     public enum NotificationType
     {
-        Promoted,
-        MatchConfirmed,
-        MatchCancelled,
-        RatingReceived,
-        StrikeAdded
+        Promoted = 0,
+        MatchConfirmed = 1,
+        MatchCancelled = 2,
+        RatingReceived = 3,
+        StrikeAdded = 4
     }
 }

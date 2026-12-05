@@ -2,10 +2,10 @@
 {
     public enum ParticipantStatus
     {
-        Joined,
-        Waitlisted,
-        Cancelled,
-        Attended,
-        NoShow
+        Joined = 0,
+        Waitlisted = 1,
+        Cancelled = 2,
+        Attended = 3,
+        NoShow = 4
     }
 }

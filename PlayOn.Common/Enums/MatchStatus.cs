@@ -2,10 +2,10 @@
 {
     public enum MatchStatus
     {
-        Open,
-        Confirmed,
-        Cancelled,
-        Completed
+        Open = 0,
+        Confirmed = 1,
+        Cancelled = 2,
+        Completed = 3
     }
 
 

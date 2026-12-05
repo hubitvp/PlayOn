@@ -2,10 +2,8 @@
 {
     public enum MatchSort
     {
-        Soonest,
-
-        Cheapest,
-
-        MostSpots
+        Soonest = 0,
+        Cheapest = 1,
+        MostSpots = 2
     }
 }
