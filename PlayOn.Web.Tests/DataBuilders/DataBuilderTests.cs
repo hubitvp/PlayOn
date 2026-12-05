@@ -1,88 +1,209 @@
+﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Moq;
+using PlayOn.Common.Enums;
 using PlayOn.Services.Data;
 using PlayOn.Web.DataBuilders;
+using PlayOn.Web.DataBuilders.Formatting;
+using PlayOn.Web.Extensions;
+using PlayOn.Web.Tests.Helpers;
 using PlayOn.Web.ViewModels;
 
 namespace PlayOn.Web.Tests.DataBuilders;
 
 /// <summary>
-/// Unit tests for <see cref="DataBuilder"/> verifying service status error mapping and paging input conversion.
+/// Tests for the members of the abstract <see cref="DataBuilder"/> base class.
 /// </summary>
 [TestClass]
 public class DataBuilderTests
 {
-    /// <summary>
-    /// Concrete test subclass used to expose protected/inherited members of <see cref="DataBuilder"/>.
-    /// </summary>
-    private sealed class TestBuilder : DataBuilder { }
+    private sealed class TestDataBuilder : DataBuilder
+    {
+    }
 
-    /// <summary>
-    /// Builder instance under test.
-    /// </summary>
-    private readonly TestBuilder builder = new();
+    private readonly TestDataBuilder builder = new();
 
-    // ---------- ServiceStatusToErrorViewModel ----------
+    // ---- PageInputToPageRequestData
 
-    /// <summary>
-    /// Verifies that <see cref="DataBuilder.ServiceStatusToErrorViewModel(ServiceStatus)"/> maps non-success statuses to expected HTTP codes, titles, and messages.
-    /// </summary>
-    /// <param name="status">The service status being mapped.</param>
-    /// <param name="code">Expected HTTP status code.</param>
-    /// <param name="title">Expected error title.</param>
+    [TestMethod]
+    public void PageInputToPageRequestData_CopiesPageNumberAndPageSize()
+    {
+        var input = new PageInputModel { PageNumber = 3, PageSize = 20 };
+
+        var result = builder.PageInputToPageRequestData(input);
+
+        Assert.AreEqual(3, result.PageNumber);
+        Assert.AreEqual(20, result.PageSize);
+    }
+
+    [TestMethod]
+    public void PageInputToPageRequestData_DefaultInput_GivesTheDefaults()
+    {
+        var result = builder.PageInputToPageRequestData(new PageInputModel());
+
+        Assert.AreEqual(1, result.PageNumber);
+        Assert.AreEqual(PlayOn.Common.ApplicationConstants.PaginationConstants.DefaultPageSize, result.PageSize);
+    }
+
+    [TestMethod]
+    [DataRow(0)]
+    [DataRow(-1)]
+    [DataRow(int.MinValue)]
+    public void PageInputToPageRequestData_PageNumberBelowOne_IsCorrectedToTheFirstPage(int requested)
+    {
+        var input = new PageInputModel { PageNumber = requested };
+
+        var result = builder.PageInputToPageRequestData(input);
+
+        Assert.AreEqual(1, result.PageNumber);
+    }
+
+    // ---- PageInfoToViewModel
+
+    [TestMethod]
+    public void PageInfoToViewModel_CopiesEveryValue()
+    {
+        var source = new PageInfo(2, 6, 20);
+
+        var result = builder.PageInfoToViewModel(source);
+
+        Assert.AreEqual(2, result.PageNumber);
+        Assert.AreEqual(6, result.PageSize);
+        Assert.AreEqual(20, result.TotalItemsCount);
+        Assert.AreEqual(4, result.TotalPages);
+    }
+
+    [TestMethod]
+    public void PageInfoToViewModel_DefaultPageInfo_IsCopiedAsIs()
+    {
+        var result = builder.PageInfoToViewModel(new PageInfo());
+
+        Assert.AreEqual(1, result.PageNumber);
+        Assert.AreEqual(0, result.PageSize);
+        Assert.AreEqual(0, result.TotalItemsCount);
+        Assert.AreEqual(1, result.TotalPages);
+    }
+
+    // ---- PageResultToViewModel
+
+    [TestMethod]
+    public void PageResultToViewModel_MapsEveryItemInOrder()
+    {
+        var source = Samples.PageOf("a", "b", "c");
+
+        var result = builder.PageResultToViewModel(source, x => x.ToUpperInvariant());
+
+        CollectionAssert.AreEqual(new[] { "A", "B", "C" }, result.PageItems.ToArray());
+    }
+
+    [TestMethod]
+    public void PageResultToViewModel_CallsTheMapperExactlyOncePerItem()
+    {
+        var source = Samples.PageOf(1, 2, 3, 4);
+        var calls = 0;
+
+        var result = builder.PageResultToViewModel(source, x =>
+        {
+            calls++;
+            return x * 10;
+        });
+
+        Assert.AreEqual(4, calls);
+        CollectionAssert.AreEqual(new[] { 10, 20, 30, 40 }, result.PageItems.ToArray());
+    }
+
+    [TestMethod]
+    public void PageResultToViewModel_CopiesThePageInformation()
+    {
+        var source = new PageResult<string>(new[] { "a", "b" }, new PageInfo(2, 2, 5));
+
+        var result = builder.PageResultToViewModel(source, x => x);
+
+        Assert.AreEqual(2, result.PageInfo.PageNumber);
+        Assert.AreEqual(2, result.PageInfo.PageSize);
+        Assert.AreEqual(5, result.PageInfo.TotalItemsCount);
+        Assert.AreEqual(3, result.PageInfo.TotalPages);
+    }
+
+    [TestMethod]
+    public void PageResultToViewModel_EmptyPage_HasNoItemsAndNeverCallsTheMapper()
+    {
+        var calls = 0;
+
+        var result = builder.PageResultToViewModel(PageResult<string>.EmptyPage(), x =>
+        {
+            calls++;
+            return x;
+        });
+
+        Assert.AreEqual(0, calls);
+        Assert.AreEqual(0, result.PageItems.Count);
+        Assert.IsNotNull(result.PageInfo);
+    }
+
+    [TestMethod]
+    public void PageResultToViewModel_ItemsAreMappedToANewTypeAndLeaveTheSourceUntouched()
+    {
+        var source = Samples.PageOf("x", "yy");
+
+        var result = builder.PageResultToViewModel(source, x => x.Length);
+
+        CollectionAssert.AreEqual(new[] { 1, 2 }, result.PageItems.ToArray());
+        CollectionAssert.AreEqual(new[] { "x", "yy" }, source.PageItems.ToArray());
+    }
+
+    // ---- ServiceStatusToErrorViewModel
+
     [TestMethod]
     [DataRow(ServiceStatus.Forbidden, 403, "Access Denied")]
     [DataRow(ServiceStatus.NotFound, 404, "Not Found")]
     [DataRow(ServiceStatus.Conflict, 409, "Conflict")]
     [DataRow(ServiceStatus.TimeLocked, 423, "Time Locked")]
     [DataRow(ServiceStatus.InvalidInput, 500, "Unexpected Error")]
-    public void ServiceStatusToErrorViewModel_MapsStatusToHttpCodeAndTitle(ServiceStatus status, int code, string title)
+    public void ServiceStatusToErrorViewModel_MapsTheStatusToACodeAndTitle(
+        ServiceStatus status,
+        int expectedCode,
+        string expectedTitle)
     {
-        var model = builder.ServiceStatusToErrorViewModel(status);
+        var result = builder.ServiceStatusToErrorViewModel(status);
 
-        Assert.AreEqual(code, model.Code);
-        Assert.AreEqual(title, model.Title);
-        Assert.IsFalse(string.IsNullOrWhiteSpace(model.Message));
+        Assert.AreEqual(expectedCode, result.Code);
+        Assert.AreEqual(expectedTitle, result.Title);
+        Assert.IsFalse(string.IsNullOrWhiteSpace(result.Message));
     }
 
-    /// <summary>
-    /// Verifies that an undefined <see cref="ServiceStatus"/> value falls back to a 500 error view model.
-    /// </summary>
     [TestMethod]
-    public void ServiceStatusToErrorViewModel_UnknownStatus_FallsBackTo500()
+    public void ServiceStatusToErrorViewModel_UndefinedStatus_GivesTheGenericServerError()
     {
-        var model = builder.ServiceStatusToErrorViewModel((ServiceStatus)int.MaxValue);
+        var result = builder.ServiceStatusToErrorViewModel((ServiceStatus)99);
 
-        Assert.AreEqual(500, model.Code);
-        Assert.AreEqual("Unexpected Error", model.Title);
+        Assert.AreEqual(500, result.Code);
+        Assert.AreEqual("Unexpected Error", result.Title);
     }
 
-    /// <summary>
-    /// Verifies that passing <see cref="ServiceStatus.Success"/> to <see cref="DataBuilder.ServiceStatusToErrorViewModel(ServiceStatus)"/> throws <see cref="InvalidOperationException"/>.
-    /// </summary>
     [TestMethod]
     public void ServiceStatusToErrorViewModel_Success_Throws()
     {
-        Assert.Throws<InvalidOperationException>(
-            () => builder.ServiceStatusToErrorViewModel(ServiceStatus.Success));
+        AssertEx.Throws<InvalidOperationException>(() =>
+            builder.ServiceStatusToErrorViewModel(ServiceStatus.Success));
     }
 
-    // ---------- PageInputToPageRequestData ----------
-
-    /// <summary>
-    /// Verifies that <see cref="DataBuilder.PageInputToPageRequestData(PageInputModel)"/> copies <see cref="PageInputModel.PageNumber"/> and <see cref="PageInputModel.PageSize"/> accurately.
-    /// </summary>
-    /// <param name="pageNumber">Requested page number on the input model.</param>
-    /// <param name="pageSize">Requested page size on the input model.</param>
     [TestMethod]
-    [DataRow(1, 10)]
-    [DataRow(3, 25)]
-    [DataRow(100, 5)]
-    public void PageInputToPageRequestData_CopiesPageNumberAndSize(int pageNumber, int pageSize)
+    public void ServiceStatusToErrorViewModel_EveryErrorStatusGetsADifferentMessage()
     {
-        var input = new PageInputModel { PageNumber = pageNumber, PageSize = pageSize };
+        var statuses = new[]
+        {
+            ServiceStatus.Forbidden,
+            ServiceStatus.NotFound,
+            ServiceStatus.Conflict,
+            ServiceStatus.TimeLocked,
+            ServiceStatus.InvalidInput
+        };
 
-        var result = builder.PageInputToPageRequestData(input);
+        var messages = statuses
+            .Select(x => builder.ServiceStatusToErrorViewModel(x).Message)
+            .Distinct()
+            .ToList();
 
-        Assert.AreEqual(pageNumber, result.PageNumber);
-        Assert.AreEqual(pageSize, result.PageSize);
+        Assert.AreEqual(statuses.Length, messages.Count);
     }
 }
