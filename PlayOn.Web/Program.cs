@@ -31,42 +31,42 @@ namespace PlayOn.Web
             var connectionString = builder.Configuration.GetConnectionString(connectionStringName)
                 ?? throw new InvalidOperationException($"Connection string '{connectionStringName}' not found.");
 
-            // Register PlayOnDbContext with both async and sync seeding hooks for migrations and database creation.
+            // Register PlayOnDbContext and enable demo seeding only in development.
             builder.Services.AddDbContext<PlayOnDbContext>((serviceProvider, options) =>
             {
                 options.UseSqlServer(connectionString);
 
-                options.UseAsyncSeeding(async (dbContext, _, ct) =>
+                if (builder.Environment.IsDevelopment())
                 {
-                    using var scope = serviceProvider.CreateScope();
-                    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-                    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
+                    options.UseAsyncSeeding(async (dbContext, _, ct) =>
+                    {
+                        using var scope = serviceProvider.CreateScope();
+                        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+                        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
 
+                        await PlayOnDataSeeder.SeedAsync(
+                            (PlayOnDbContext)dbContext,
+                            userManager,
+                            roleManager,
+                            builder.Environment,
+                            cancellationToken: ct);
+                    });
 
-                    await PlayOnDataSeeder.SeedAsync(
-                        (PlayOnDbContext)dbContext,
-                        userManager,
-                        roleManager,
-                        builder.Environment);
-                });
+                    options.UseSeeding((dbContext, _) =>
+                    {
+                        using var scope = serviceProvider.CreateScope();
+                        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+                        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
 
-                options.UseSeeding((dbContext, _) =>
-                {
-                    using var scope = serviceProvider.CreateScope();
-                    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-                    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
-
-
-                    PlayOnDataSeeder.SeedAsync
-                    (
-                        (PlayOnDbContext)dbContext,
-                        userManager,
-                        roleManager,
-                        builder.Environment
-                    )
-                    .GetAwaiter()
-                    .GetResult();
-                });
+                        PlayOnDataSeeder.SeedAsync(
+                            (PlayOnDbContext)dbContext,
+                            userManager,
+                            roleManager,
+                            builder.Environment)
+                        .GetAwaiter()
+                        .GetResult();
+                    });
+                }
             });
 
             // Show detailed database error pages in development when EF Core operations fail.
@@ -120,9 +120,7 @@ namespace PlayOn.Web
                 options.Cookie.SecurePolicy =
                     CookieSecurePolicy.Always;
 
-                // Lax lets a link opened from an email or a chat arrive signed in; Strict would show
-                // the first page as signed out.
-                options.Cookie.SameSite = SameSiteMode.Lax;
+                options.Cookie.SameSite = SameSiteMode.Strict;
 
                 // The cookie must use the real clock. With the simulated (fixed or shifted) clock
                 // the expiry of a persistent cookie can lie in the past and users cannot sign in.
