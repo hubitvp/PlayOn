@@ -3,6 +3,16 @@
   "defaultProvider": "jsdelivr",
   "libraries": [
     {
+      "library": "bootstrap@5.3.8",
+      "destination": "wwwroot/lib/bootstrap/",
+      "files": [ "dist/css/bootstrap.min.css", "dist/js/bootstrap.bundle.min.js" ]
+    },
+    {
+      "library": "jquery@3.7.1",
+      "destination": "wwwroot/lib/jquery/",
+      "files": [ "dist/jquery.min.js" ]
+    },
+    {
       "library": "@fortawesome/fontawesome-free@7.3.1",
       "destination": "wwwroot/lib/fontawesome/",
       "files": [ "css/all.min.css", "webfonts/*" ]
