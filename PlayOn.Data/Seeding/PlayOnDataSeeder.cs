@@ -301,30 +301,13 @@ namespace PlayOn.Data.Seeding
                 // positional, so those indexes would point at unrelated venues.
                 AddSixMonthDemoData(loaded);
 
-                // The database allows only one event per match (unique index on MatchId),
-                // so make sure the persisted bundle never holds two events for one match.
-                DeduplicateEventsByMatch(loaded);
-
                 await WriteSeedBundleAsync(filePath, loaded, cancellationToken);
                 return loaded;
             }
 
             var defaultBundle = CreateDefaultSeedBundle();
-            DeduplicateEventsByMatch(defaultBundle);
             await WriteSeedBundleAsync(filePath, defaultBundle, cancellationToken);
             return defaultBundle;
-        }
-
-        /// <summary>
-        /// Removes duplicate events from the bundle so that every match title appears in at most one event. The first event for a title is kept. Venue positions are not affected because venues are not removed.
-        /// </summary>
-        /// <param name="bundle">The seed data bundle to clean.</param>
-        private static void DeduplicateEventsByMatch(SeedDataBundle bundle)
-        {
-            bundle.Events = bundle.Events
-                .GroupBy(x => x.MatchTitle, StringComparer.OrdinalIgnoreCase)
-                .Select(g => g.First())
-                .ToList();
         }
 
         /// <summary>
@@ -906,6 +889,203 @@ namespace PlayOn.Data.Seeding
                     historyTitles[0],
                     now.AddMinutes(-60 - user.Email.Length));
             }
+
+            // Make attendance and rating available to every account when the application clock is
+            // fixed at DemoFixedNow (Development).
+            AddAttendanceAndRatingDemoData(bundle, users, sports);
+        }
+
+        /// <summary>
+        /// The date and time shown by the application clock in Development (<c>Clock:Mode</c> <c>Fixed</c> and
+        /// <c>Clock:StartAt</c> in <c>appsettings.Development.json</c>). The attendance and rating demo data is dated
+        /// before this moment, so with the fixed clock every account can already mark attendance and rate players.
+        /// </summary>
+        private static readonly DateTime DemoFixedNow = new(2026, 10, 1, 7, 0, 0);
+
+        /// <summary>
+        /// Adds demo data that makes the attendance and rating features usable by every account while the
+        /// application clock shows <see cref="DemoFixedNow"/>.
+        /// <list type="bullet">
+        /// <item><description>
+        /// Attendance: each account organises one open match that ended in September 2026 and has not been completed yet
+        /// (<c>PlayOn Attendance &lt;name&gt;</c>), with the organiser and up to three other accounts joined. The organiser
+        /// can open <i>Mark attendance</i> for it, and administrators can do so for any of these matches.
+        /// </description></item>
+        /// <item><description>
+        /// Rating: one completed match (<c>PlayOn History Rating Round</c>) that every account attended and in which no
+        /// ratings exist yet, so every account can rate all the other attendees.
+        /// </description></item>
+        /// </list>
+        /// The method can be run repeatedly: matches, venue slots, events and participants that already exist are kept.
+        /// </summary>
+        /// <param name="bundle">The seed bundle to extend.</param>
+        /// <param name="users">The accounts of the bundle.</param>
+        /// <param name="sports">The sports of the bundle.</param>
+        private static void AddAttendanceAndRatingDemoData(
+            SeedDataBundle bundle,
+            IReadOnlyList<SeedUserDto> users,
+            IReadOnlyList<SeedSportDto> sports)
+        {
+            if (users.Count < 2 || sports.Count == 0)
+            {
+                return;
+            }
+
+            const int durationMinutes = 90;
+            const int dayCount = 24;
+
+            var fixedDate = DateOnly.FromDateTime(DemoFixedNow);
+            var firstDate = fixedDate.AddDays(-26);
+            var startsAt = new TimeOnly(18, 0);
+
+            // Attendance: one ended, not yet completed match per account (5 to 28 September 2026 at 18:00,
+            // so each one has finished before the fixed clock time of 1 October 2026, 07:00).
+            for (var userIndex = 0; userIndex < users.Count; userIndex++)
+            {
+                var organiser = users[userIndex];
+
+                SeedSportDto? sport = null;
+                SeedCourtSportDto? courtSport = null;
+                for (var offset = 0; offset < sports.Count && courtSport is null; offset++)
+                {
+                    var candidate = sports[(userIndex + offset) % sports.Count];
+                    courtSport = bundle.CourtSports.FirstOrDefault(x =>
+                        x.SportName.Equals(candidate.Name, StringComparison.OrdinalIgnoreCase));
+
+                    if (courtSport is not null)
+                    {
+                        sport = candidate;
+                    }
+                }
+
+                if (sport is null || courtSport is null)
+                {
+                    continue;
+                }
+
+                var title = $"PlayOn Attendance {organiser.DisplayName}";
+                var date = firstDate.AddDays(userIndex % dayCount);
+                var start = date.ToDateTime(startsAt);
+                var maxPlayers = Math.Max(sport.DefaultMinPlayers, sport.DefaultMaxPlayers);
+                var minPlayers = Math.Min(sport.DefaultMinPlayers, maxPlayers);
+                var joinedCount = Math.Min(4, maxPlayers);
+
+                if (!bundle.Matches.Any(x => x.Title.Equals(title, StringComparison.OrdinalIgnoreCase)))
+                {
+                    bundle.Matches.Add(new SeedMatchDto(
+                        title,
+                        organiser.Email,
+                        $"Finished {sport.Name.ToLowerInvariant()} session. The organiser can now mark who attended.",
+                        durationMinutes,
+                        minPlayers,
+                        maxPlayers,
+                        SkillLevel.Beginner,
+                        SkillLevel.Advanced,
+                        sport.Name.Equals("Football", StringComparison.OrdinalIgnoreCase) ? 8m : 6m,
+                        MatchStatus.Open,
+                        null));
+
+                    var (latitude, longitude) = GetCityCoordinates(organiser.City);
+                    var venueIndex = bundle.Venues.Count;
+                    bundle.Venues.Add(new SeedVenueDto(
+                        date,
+                        startsAt,
+                        $"PlayOn {organiser.City} Attendance Venue {organiser.Email.Split('@')[0]}",
+                        $"Attendance Sports Ground, {organiser.City}",
+                        organiser.City,
+                        latitude,
+                        longitude,
+                        new TimeOnly(7, 0),
+                        new TimeOnly(23, 0),
+                        false));
+
+                    bundle.Events.Add(new SeedEventDto(
+                        title,
+                        sport.Name,
+                        courtSport.CourtName,
+                        venueIndex));
+                }
+
+                // The organiser plus the following accounts are joined, so the attendance sheet has several players.
+                var joinedUsers = Enumerable
+                    .Range(0, joinedCount)
+                    .Select(offset => users[(userIndex + offset) % users.Count])
+                    .ToArray();
+
+                AddParticipants(
+                    bundle,
+                    title,
+                    joinedUsers,
+                    ParticipantStatus.Joined,
+                    start.AddDays(-5),
+                    start.AddDays(-5));
+            }
+
+            // Rating: one completed match on 29 September 2026 that every account attended and nobody rated yet.
+            const string ratingTitle = "PlayOn History Rating Round";
+
+            var ratingSport = sports
+                .Where(x => bundle.CourtSports.Any(c =>
+                    c.SportName.Equals(x.Name, StringComparison.OrdinalIgnoreCase)))
+                .OrderBy(x => x.Name.Equals("Rugby", StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+                .FirstOrDefault();
+
+            if (ratingSport is null)
+            {
+                return;
+            }
+
+            var ratingCourtSport = bundle.CourtSports.First(x =>
+                x.SportName.Equals(ratingSport.Name, StringComparison.OrdinalIgnoreCase));
+            var ratingDate = fixedDate.AddDays(-2);
+            var ratingStart = ratingDate.ToDateTime(startsAt);
+
+            if (!bundle.Matches.Any(x => x.Title.Equals(ratingTitle, StringComparison.OrdinalIgnoreCase)))
+            {
+                var ratingOrganiser = users[0];
+                var ratingMaxPlayers = Math.Max(users.Count, ratingSport.DefaultMaxPlayers);
+
+                bundle.Matches.Add(new SeedMatchDto(
+                    ratingTitle,
+                    ratingOrganiser.Email,
+                    "Completed demo match that every account attended. No ratings have been given yet.",
+                    durationMinutes,
+                    Math.Min(ratingSport.DefaultMinPlayers, ratingMaxPlayers),
+                    ratingMaxPlayers,
+                    SkillLevel.Beginner,
+                    SkillLevel.Advanced,
+                    7m,
+                    MatchStatus.Completed,
+                    null));
+
+                var (latitude, longitude) = GetCityCoordinates(ratingOrganiser.City);
+                var venueIndex = bundle.Venues.Count;
+                bundle.Venues.Add(new SeedVenueDto(
+                    ratingDate,
+                    startsAt,
+                    "PlayOn History Rating Venue",
+                    $"Rating Sports Ground, {ratingOrganiser.City}",
+                    ratingOrganiser.City,
+                    latitude,
+                    longitude,
+                    new TimeOnly(7, 0),
+                    new TimeOnly(23, 0),
+                    false));
+
+                bundle.Events.Add(new SeedEventDto(
+                    ratingTitle,
+                    ratingSport.Name,
+                    ratingCourtSport.CourtName,
+                    venueIndex));
+            }
+
+            AddParticipants(
+                bundle,
+                ratingTitle,
+                users,
+                ParticipantStatus.Attended,
+                ratingStart.AddDays(-5),
+                ratingStart.AddHours(2));
         }
 
         /// <summary>
@@ -1624,7 +1804,7 @@ namespace PlayOn.Data.Seeding
         }
 
         /// <summary>
-        /// Adds the events that link matches to a sport, a court and a venue (the venue is picked by its position in the venue list). The database allows only one event per match (unique index on <c>MatchId</c>) and one event per venue, so events whose match or venue already has an event, as well as events that cannot be resolved, are skipped.
+        /// Adds the events that link matches to a sport, a court and a venue (the venue is picked by its position in the venue list). Events that cannot be resolved, that already exist or whose venue is already used by another event are skipped.
         /// </summary>
         /// <param name="eventRepository">Repository used to access events.</param>
         /// <param name="matchesByTitle">Matches keyed by title.</param>
@@ -1648,19 +1828,20 @@ namespace PlayOn.Data.Seeding
             }
 
             var existingRows = await eventRepository.Query()
-                .Select(x => new { x.MatchId, x.VenueId })
+                .Select(x => new { x.MatchId, x.SportId, x.CourtId, x.VenueId })
                 .ToListAsync(cancellationToken);
 
-            // Matches that already have an event. This mirrors the unique index
-            // IX_Events_MatchId, so a match can never receive a second event.
-            var matchIdsWithEvent = existingRows
-                .Where(x => x.MatchId != Guid.Empty)
-                .Select(x => x.MatchId)
+            var existingKeys = existingRows
+                .Where(x => x.MatchId != Guid.Empty
+                    && x.SportId != Guid.Empty
+                    && x.CourtId != Guid.Empty
+                    && x.VenueId != Guid.Empty)
+                .Select(x => (x.MatchId, x.SportId, x.CourtId, x.VenueId))
                 .ToHashSet();
 
             var usedVenueIds = existingRows
-                .Where(x => x.VenueId != Guid.Empty)
                 .Select(x => x.VenueId)
+                .Where(id => id != Guid.Empty)
                 .ToHashSet();
 
             var toAdd = new List<Event>();
@@ -1686,15 +1867,17 @@ namespace PlayOn.Data.Seeding
                     continue;
                 }
 
-                // One event per match and one event per venue. Check both before
-                // registering either, so a rejected entry leaves no stale state.
-                if (matchIdsWithEvent.Contains(match.Id) || usedVenueIds.Contains(venue.Id))
+                var key = (match.Id, sport.Id, court.Id, venue.Id);
+                if (!existingKeys.Add(key))
                 {
                     continue;
                 }
 
-                matchIdsWithEvent.Add(match.Id);
-                usedVenueIds.Add(venue.Id);
+                if (!usedVenueIds.Add(venue.Id))
+                {
+                    existingKeys.Remove(key);
+                    continue;
+                }
 
                 toAdd.Add(new Event
                 {
