@@ -301,13 +301,30 @@ namespace PlayOn.Data.Seeding
                 // positional, so those indexes would point at unrelated venues.
                 AddSixMonthDemoData(loaded);
 
+                // The database allows only one event per match (unique index on MatchId),
+                // so make sure the persisted bundle never holds two events for one match.
+                DeduplicateEventsByMatch(loaded);
+
                 await WriteSeedBundleAsync(filePath, loaded, cancellationToken);
                 return loaded;
             }
 
             var defaultBundle = CreateDefaultSeedBundle();
+            DeduplicateEventsByMatch(defaultBundle);
             await WriteSeedBundleAsync(filePath, defaultBundle, cancellationToken);
             return defaultBundle;
+        }
+
+        /// <summary>
+        /// Removes duplicate events from the bundle so that every match title appears in at most one event. The first event for a title is kept. Venue positions are not affected because venues are not removed.
+        /// </summary>
+        /// <param name="bundle">The seed data bundle to clean.</param>
+        private static void DeduplicateEventsByMatch(SeedDataBundle bundle)
+        {
+            bundle.Events = bundle.Events
+                .GroupBy(x => x.MatchTitle, StringComparer.OrdinalIgnoreCase)
+                .Select(g => g.First())
+                .ToList();
         }
 
         /// <summary>
@@ -1607,7 +1624,7 @@ namespace PlayOn.Data.Seeding
         }
 
         /// <summary>
-        /// Adds the events that link matches to a sport, a court and a venue (the venue is picked by its position in the venue list). Events that cannot be resolved, that already exist or whose venue is already used by another event are skipped.
+        /// Adds the events that link matches to a sport, a court and a venue (the venue is picked by its position in the venue list). The database allows only one event per match (unique index on <c>MatchId</c>) and one event per venue, so events whose match or venue already has an event, as well as events that cannot be resolved, are skipped.
         /// </summary>
         /// <param name="eventRepository">Repository used to access events.</param>
         /// <param name="matchesByTitle">Matches keyed by title.</param>
@@ -1631,20 +1648,19 @@ namespace PlayOn.Data.Seeding
             }
 
             var existingRows = await eventRepository.Query()
-                .Select(x => new { x.MatchId, x.SportId, x.CourtId, x.VenueId })
+                .Select(x => new { x.MatchId, x.VenueId })
                 .ToListAsync(cancellationToken);
 
-            var existingKeys = existingRows
-                .Where(x => x.MatchId != Guid.Empty
-                    && x.SportId != Guid.Empty
-                    && x.CourtId != Guid.Empty
-                    && x.VenueId != Guid.Empty)
-                .Select(x => (x.MatchId, x.SportId, x.CourtId, x.VenueId))
+            // Matches that already have an event. This mirrors the unique index
+            // IX_Events_MatchId, so a match can never receive a second event.
+            var matchIdsWithEvent = existingRows
+                .Where(x => x.MatchId != Guid.Empty)
+                .Select(x => x.MatchId)
                 .ToHashSet();
 
             var usedVenueIds = existingRows
+                .Where(x => x.VenueId != Guid.Empty)
                 .Select(x => x.VenueId)
-                .Where(id => id != Guid.Empty)
                 .ToHashSet();
 
             var toAdd = new List<Event>();
@@ -1670,17 +1686,15 @@ namespace PlayOn.Data.Seeding
                     continue;
                 }
 
-                var key = (match.Id, sport.Id, court.Id, venue.Id);
-                if (!existingKeys.Add(key))
+                // One event per match and one event per venue. Check both before
+                // registering either, so a rejected entry leaves no stale state.
+                if (matchIdsWithEvent.Contains(match.Id) || usedVenueIds.Contains(venue.Id))
                 {
                     continue;
                 }
 
-                if (!usedVenueIds.Add(venue.Id))
-                {
-                    existingKeys.Remove(key);
-                    continue;
-                }
+                matchIdsWithEvent.Add(match.Id);
+                usedVenueIds.Add(venue.Id);
 
                 toAdd.Add(new Event
                 {
