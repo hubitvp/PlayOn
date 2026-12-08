@@ -93,7 +93,7 @@ Install the LibMan CLI if it is not already available:
 dotnet tool install -g Microsoft.Web.LibraryManager.Cli
 ```
 
-`libman restore` downloads Bootstrap, jQuery, Flatpickr, Bootstrap Icons and Font Awesome into `PlayOn.Web/wwwroot/lib`. The restored files are committed in the repository, so this step is normally only needed after changing `libman.json` or restoring a clean checkout.
+`libman restore` downloads Bootstrap, jQuery, Flatpickr, Bootstrap Icons and Font Awesome into `PlayOn.Web/wwwroot/lib`. Run this step on a fresh checkout and again after changing `libman.json`; the layout loads these libraries from `wwwroot/lib`.
 
 For HTTPS development, trust the local development certificate:
 
@@ -111,9 +111,9 @@ The default connection string in `PlayOn.Web/appsettings.json` points to LocalDB
 dotnet run --project PlayOn.Web
 ```
 
-On start-up the application applies all pending migrations and, in the `Development` environment only, seeds the database automatically, so no separate `dotnet ef database update` is needed. The seed process creates repeatable demo data and skips records that already exist. Production startup applies migrations but does not run the demo seeder or create the demo seed file.
+On start-up the application applies all pending migrations. In the `Development` environment it also seeds the database automatically, so no separate `dotnet ef database update` is needed. The seed process creates repeatable demo data and skips records that already exist. Other environments apply migrations only and receive no demo data.
 
-The app is available at `https://localhost:7078` or `http://localhost:5183`. The launch profiles use the `Development` environment and the fixed clock in `appsettings.Development.json`.
+The app is available at `https://localhost:7078` or `http://localhost:5183`. **Use the HTTPS address**: the application cookie is `Secure`, so signing in over plain HTTP may fail in some browsers. The launch profiles use the `Development` environment and the fixed clock in `appsettings.Development.json`; a different environment uses the real clock (see [Application clock](#application-clock)).
 
 
 ---
@@ -137,9 +137,13 @@ PlayOn/
 │   ├── Clock/                # Configurable application clock
 │   ├── Controllers/          # Public MVC controllers
 │   ├── DataBuilders/         # Map service response models to view models
-│   ├── SeedData/             # playon-seed.json
+│   ├── Extensions/           # Service registrations and helper extensions
+│   ├── Security/             # Custom sign-in manager and lockout settings
+│   ├── Validation/           # Client-side validation adapter for the duration step
+│   ├── ViewComponents/       # Notification bell view component
+│   ├── SeedData/             # playon-seed.json (generated on first run, not committed)
 │   └── Views/                # Razor views and partial views
-├── PlayOn.Web.Tests/         # Web controller, data-builder and integration tests using MSTest
+├── PlayOn.Web.Tests/         # Web data-builder, formatter and controller integration tests using MSTest
 ├── docs/                     # Project and technical PDF documentation
 └── PlayOn.slnx               # Solution
 ```
@@ -156,6 +160,8 @@ PlayOn.Web  ──►  PlayOn.Services  ──►  PlayOn.Data  ──►  PlayO
     ▼                  ▼                                          ▼
 PlayOn.Web.ViewModels  PlayOn.Services.Data                 PlayOn.Common
 ```
+
+`PlayOn.Web` references `PlayOn.Services` directly and reaches `PlayOn.Data` through it; `Program.cs` uses the data layer only to register the DbContext, apply migrations and seed.
 
 | Layer | Responsibility |
 |-------|----------------|
@@ -187,7 +193,7 @@ Key design decisions:
 **Public visitors**
 - [x] Home page with a hero search (sport, city, date) and upcoming matches
 - [x] Browse and search matches (title, venue, sport, city, skill level, free spots, date) with sorting (soonest, cheapest, most spots)
-- [x] Match details with the roster and organiser reliability
+- [x] Match details with the roster and organiser reliability; the roster refreshes every 15 seconds while the match is still open
 - [x] Venue slots that already host a match
 - [x] Custom 404 and 500 pages
 
@@ -197,7 +203,7 @@ Key design decisions:
 - [x] Join a match or the waiting list, leave a match, automatic promotion from the waiting list
 - [x] "My matches" with Upcoming / Waiting list / Past / Cancelled tabs
 - [x] Edit or cancel own match (cancellation reason, participants are notified)
-- [x] Record attendance after the match and rate the other players (1–5 with an optional comment)
+- [x] Record attendance after the match (organiser, or an administrator) and rate the other players (1–5 with an optional comment)
 - [x] Player profiles: reliability score, attendance history, skills, comments
 - [x] Edit own profile and sport skill levels
 - [x] Notifications with an unread counter in the navigation bar
@@ -226,7 +232,7 @@ Key design decisions:
 | Players per match | 2–60, and not more than the court capacity |
 | Price per player | 0–500 |
 | Late cancellation | Leaving a joined spot less than 2 hours before the start is a strike |
-| No-show | Marked by the organiser after the match and counts as a strike |
+| No-show | Marked by the organiser or an administrator after the match and counts as a strike |
 | Strike limit | 3 strikes within 60 days block joining for 14 days |
 | Skill range | A player's skill for the sport must be within the match range |
 | Overlap | A player cannot join two overlapping matches |
@@ -241,8 +247,14 @@ Match statuses: `Open → Confirmed → Completed`, or `Cancelled`. Participant 
 - A joined player becomes `Confirmed` in the match's participation flow when the minimum player count is reached.
 - A cancelled match prevents further joining or waiting-list participation.
 - An organiser cannot leave their own match through the participation flow.
-- Attendance can only be submitted after the match has ended and only by the organiser or an administrator.
-- Once attendance is recorded, the match becomes `Completed` and teammate ratings become available to attendees.
+
+### Attendance and ratings
+
+- The attendance page requires a signed-in user who is the match organiser or an administrator.
+- Attendance becomes available only after the scheduled match end time: the venue-local date and start time plus the match duration. Cancelled or already completed matches cannot be marked again.
+- The organiser or administrator records every joined player as either `Attended` or `NoShow`. A successful attendance submission completes the match; passing the scheduled end time alone does not.
+- A signed-in player can open the rating form only if they are marked `Attended` and the match is `Completed`.
+- The form lets a player rate other attendees, not themselves, and only players they have not rated yet. Ratings are scores from 1–5, with one rating per player pair per match.
 
 ---
 
@@ -265,6 +277,8 @@ Main routes:
 | `/Matches` | Search and list matches |
 | `/Matches/Details/{id}/{slug}` | Match details |
 | `/Matches/Create` | Organise a match |
+| `/Matches/Roster/{id}` | Players list of a match, refreshed by the details page (HTML partial) |
+| `/Matches/Attendance/{id}` | Attendance sheet (organiser or administrator) |
 | `/Participation/Mine` | My matches |
 | `/Players/Details/{id}` | Player profile |
 | `/Notifications` | Notifications |
@@ -309,13 +323,17 @@ dotnet ef migrations add <Name> --project PlayOn.Data --startup-project PlayOn.W
 dotnet ef database update --project PlayOn.Data --startup-project PlayOn.Web
 ```
 
+The `AddComments` migration only adds database column comments; it does not add a comments feature.
+
 Startup migration is the normal development flow, so `database update` is optional for running the application. To reset a damaged LocalDB development database, stop the application and use SQL Server Object Explorer or remove the `PlayOn` database before restarting; migrations and seed data will recreate it on the next startup.
 
 ---
 
 ## 🌱 Seeding
 
-In the `Development` environment, `PlayOnDataSeeder` seeds the database from `PlayOn.Web/SeedData/playon-seed.json`. If the file does not exist it is created from built-in defaults and kept between runs. Seeding is repeatable: records that already exist are skipped. The seeding hooks are not registered in production, so production startup applies migrations without creating demo users or writing this file.
+In the `Development` environment, `PlayOnDataSeeder` seeds the database on start-up from `PlayOn.Web/SeedData/playon-seed.json`. The file is excluded from Git (`.gitignore`) because it contains demo passwords. On a fresh clone it does not exist, so it is created from built-in defaults on the first run (with newly generated passwords) and kept between runs. Seeding is repeatable: records that already exist are skipped.
+
+The seed data is dated around October 2026. It is meant to be used with the Development fixed clock; with the real clock most seeded matches are in the past.
 
 Seeded data:
 
@@ -324,9 +342,9 @@ Seeded data:
 - 10 sports, 10 courts, and 86 venue slots in Sofia, Plovdiv, Varna, Burgas and Ruse
 - 79 matches in all statuses with participants, notifications and 58 ratings
 
-The 23 demo accounts, including three administrator accounts, are defined in `PlayOn.Web/SeedData/playon-seed.json`. Each seed entry contains an email and password. Use the administrator entries marked with `Role: "Administrator"` for local admin testing.
+The 23 demo accounts, including three administrator accounts, are written to `PlayOn.Web/SeedData/playon-seed.json` on the first run. Each entry contains an email and password. Open the generated file and use an entry marked `Role: "Administrator"` for local admin testing.
 
-> ⚠️ The seed file contains demo account passwords in plain text. It is ignored by Git and must be used only for development and demonstrations. Production does not run the demo seeder; provision any required initial administrator separately using a secure process.
+> ⚠️ The generated seed file contains demo account passwords in plain text. It is not committed to the repository. Use it only for development and demonstrations, and replace or remove all demo administrators before any public deployment.
 
 ---
 
@@ -460,18 +478,18 @@ $env:ASPNETCORE_ENVIRONMENT = "Production"
 $env:ConnectionStrings__PlayOnDbContext = "Server=...;Database=PlayOn;..."
 ```
 
-> ⚠️ **Never commit sensitive data** (real passwords, production connection strings, API keys). Use user secrets or environment variables for production secrets. The committed seed file is demo data only and must not be reused publicly.
+> ⚠️ **Never commit sensitive data** (real passwords, production connection strings, API keys). Use user secrets or environment variables for production secrets. The generated seed file is demo data only and must not be reused publicly.
 
 ---
 
 ## 🧪 Testing
 
-The solution uses **MSTest** for service, controller, data-builder and integration tests. The test suites use Moq for isolated repository and service substitutes, SQLite for relational integration tests, and Coverlet for coverage collection.
+The solution uses **MSTest** for service, data-builder and integration tests; controllers are tested through HTTP integration tests rather than by instantiating them. The test suites use Moq (with MockQueryable.Moq for asynchronous queries) for isolated repository and service substitutes, SQLite for relational integration tests, and Coverlet for coverage collection.
 
 | Test project | Focus |
 |--------------|-------|
 | `PlayOn.Services.Tests` | Service unit tests, SQLite-backed service integration tests and service data-builder tests |
-| `PlayOn.Web.Tests` | MVC controller unit tests, web data-builder tests and web integration tests |
+| `PlayOn.Web.Tests` | Web data-builder and display-formatter tests, MVC integration tests that call controllers over HTTP through `WebApplicationFactory`, and a further set of service unit tests (`Controllers/Unit`) |
 
 Run the complete suite:
 
@@ -490,7 +508,11 @@ The business logic is written against interfaces (`IRepository<T>`, `TimeProvide
 
 As a verification snapshot, the complete suite has passed with 877 service tests and 678 web tests. Test counts may change as coverage expands.
 
-For a coverage report:
+### Coverage
+
+The course requires at least 65% coverage of the business logic in the services. Coverage reports of the unit tests (Coverlet, Cobertura) show about **97% line coverage of `PlayOn.Services`** (6,052 of 6,248 lines). The same runs cover little of `PlayOn.Data` and `PlayOn.Web`, which are exercised mainly by the integration tests.
+
+To produce a fresh report:
 
 ```bash
 dotnet test PlayOn.slnx --collect:"XPlat Code Coverage"
