@@ -1,0 +1,251 @@
+1
+00:00:00,400 --> 00:00:03,400
+PlayOn is a web application for organising amateur sports matches.
+
+2
+00:00:03,600 --> 00:00:06,900
+This walkthrough follows a visitor, a player and organiser, and an administrator.
+
+3
+00:00:07,300 --> 00:00:11,150
+The home page opens with a hero search by sport, city and date.
+
+4
+00:00:11,350 --> 00:00:15,300
+Upcoming matches appear as cards with status, skill level, price and free spots.
+
+5
+00:00:15,800 --> 00:00:19,900
+Registration has two steps: e-mail and password first,
+
+6
+00:00:20,100 --> 00:00:24,300
+then a profile with display name and city.
+
+7
+00:00:24,800 --> 00:00:28,900
+Registered users log in with e-mail and password.
+
+8
+00:00:29,100 --> 00:00:33,300
+After five failed attempts an account is locked for 15 minutes.
+
+9
+00:00:33,800 --> 00:00:37,650
+The browser checks the form before it is sent.
+
+10
+00:00:37,850 --> 00:00:41,800
+The server validates it again, so invalid input never reaches the database.
+
+11
+00:00:42,300 --> 00:00:46,400
+The Matches page offers search, filters, sorting and paging,
+
+12
+00:00:46,600 --> 00:00:50,800
+including an option to show only matches with free spots.
+
+13
+00:00:51,300 --> 00:00:55,150
+A visitor can see the match, its roster and the organiser's reliability,
+
+14
+00:00:55,350 --> 00:00:59,300
+but has to log in to join.
+
+15
+00:00:59,800 --> 00:01:03,650
+A player who has joined sees You are playing and a Leave button.
+
+16
+00:01:03,850 --> 00:01:07,800
+Players on the waiting list are shown below the roster.
+
+17
+00:01:08,300 --> 00:01:12,150
+The organiser can edit or cancel the match while it is open for changes.
+
+18
+00:01:12,350 --> 00:01:16,300
+After the match has ended, Mark attendance becomes available.
+
+19
+00:01:16,800 --> 00:01:20,900
+To organise a match, choose a sport, a court and a free venue slot at least three days ahead,
+
+20
+00:01:21,100 --> 00:01:25,300
+then set players, skill range and price.
+
+21
+00:01:25,800 --> 00:01:29,650
+Every field is validated in the browser and again on the server.
+
+22
+00:01:29,850 --> 00:01:33,800
+Messages appear next to the fields that need to be corrected.
+
+23
+00:01:34,300 --> 00:01:38,600
+My matches has four tabs: Upcoming, Waiting list, Past and Cancelled.
+
+24
+00:01:38,800 --> 00:01:43,200
+A player can leave an upcoming match from this list.
+
+25
+00:01:43,700 --> 00:01:47,550
+Waiting-list entries show the position in the queue.
+
+26
+00:01:47,750 --> 00:01:51,700
+When a spot opens, the first eligible player is promoted and notified.
+
+27
+00:01:52,200 --> 00:01:56,050
+The Past tab shows matches the player attended or missed.
+
+28
+00:01:56,250 --> 00:02:00,200
+After a completed match, players can rate their teammates.
+
+29
+00:02:00,700 --> 00:02:04,550
+The Cancelled tab lists spots the player has left
+
+30
+00:02:04,750 --> 00:02:08,700
+and matches that were cancelled by their organiser.
+
+31
+00:02:09,200 --> 00:02:13,050
+After the match, the organiser or an administrator marks who attended.
+
+32
+00:02:13,250 --> 00:02:17,200
+Absent players receive a no-show strike and the match is completed.
+
+33
+00:02:17,700 --> 00:02:21,550
+Players who attended a completed match can rate each other from 1 to 5,
+
+34
+00:02:21,750 --> 00:02:25,700
+with an optional comment, once per pair.
+
+35
+00:02:26,200 --> 00:02:30,050
+A profile shows reliability, no-shows, late cancellations,
+
+36
+00:02:30,250 --> 00:02:34,200
+the average rating, skill levels and recent comments.
+
+37
+00:02:34,700 --> 00:02:38,550
+Players edit their display name, city and skill level for each sport.
+
+38
+00:02:38,750 --> 00:02:42,700
+Skill levels decide which matches a player may join.
+
+39
+00:02:43,200 --> 00:02:47,050
+Players are notified when a match is confirmed or cancelled,
+
+40
+00:02:47,250 --> 00:02:51,200
+when they are promoted from the waiting list, and when they are rated.
+
+41
+00:02:51,700 --> 00:02:55,550
+The Venues page lists bookable slots with court and price,
+
+42
+00:02:55,750 --> 00:02:59,700
+and the match that uses each slot.
+
+43
+00:03:00,200 --> 00:03:04,050
+The Identity pages let users manage their profile, e-mail, password,
+
+44
+00:03:04,250 --> 00:03:08,200
+two-factor authentication and personal data.
+
+45
+00:03:08,700 --> 00:03:12,550
+A regular user who opens the Admin area is refused.
+
+46
+00:03:12,750 --> 00:03:16,700
+Only the Administrator role can enter it.
+
+47
+00:03:17,200 --> 00:03:21,050
+Unknown addresses show a custom 404 page.
+
+48
+00:03:21,250 --> 00:03:25,200
+The original URL is kept and the response status is 404.
+
+49
+00:03:25,700 --> 00:03:29,550
+Unexpected failures show a matching 500 page.
+
+50
+00:03:29,750 --> 00:03:33,700
+Errors in static files are not turned into HTML pages.
+
+51
+00:03:34,200 --> 00:03:38,050
+Administrators get a separate Admin area with its own side menu.
+
+52
+00:03:38,250 --> 00:03:42,200
+The dashboard shows platform counts and the next matches.
+
+53
+00:03:42,700 --> 00:03:46,550
+Administrators search users, activate or deactivate accounts
+
+54
+00:03:46,750 --> 00:03:50,700
+and grant administrator rights. Their own row has no actions.
+
+55
+00:03:51,200 --> 00:03:55,050
+Sports can be created and edited by administrators.
+
+56
+00:03:55,250 --> 00:03:59,200
+A sport that is in use cannot be deleted.
+
+57
+00:03:59,700 --> 00:04:03,550
+The new-sport form is validated like every other form.
+
+58
+00:04:03,750 --> 00:04:07,700
+The name is required and must be unique.
+
+59
+00:04:08,200 --> 00:04:12,500
+Venue slots can be created, edited and soft-deleted.
+
+60
+00:04:12,700 --> 00:04:17,100
+Booked slots show the match that uses them.
+
+61
+00:04:17,600 --> 00:04:21,450
+A slot that hosts a match cannot be deleted,
+
+62
+00:04:21,650 --> 00:04:25,600
+and its date and start time cannot be changed while it is booked.
+
+63
+00:04:26,100 --> 00:04:30,600
+Documentation, source code, tests and screenshots are in the repository.
